@@ -1,1 +1,1 @@
-# Daily Scrum
+# 데일리 스크럼
