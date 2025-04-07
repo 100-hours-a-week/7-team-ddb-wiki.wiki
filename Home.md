@@ -84,7 +84,7 @@
 
 | 기간 | 주요 작업 |
 |------|-----------|
-| MM/DD ~ MM/DD | 기획 |
+| 04/01 ~ 04/18 | 기획 |
 | MM/DD ~ MM/DD | 디자인 |
 | MM/DD ~ MM/DD | 개발 |
 | MM/DD ~ MM/DD | 테스팅 및 배포 |
@@ -93,6 +93,12 @@
 
 ## 🏗 아키텍처 구조
 > (이미지 혹은 도식 첨부)
+> *아키텍처 설명:*
+> - 예시
+> - **Frontend**: Next.js 기반의 SSR 아키텍처
+> - **Backend**: Spring Boot 기반의 MSA 구조
+> - **AI Service**: Python 기반의 독립적인 추천 시스템
+> - **Infrastructure**: AWS 기반의 클라우드 인프라
 
 <br>
 
