@@ -94,7 +94,7 @@
 ## 🏗 아키텍처 구조
 > (이미지 혹은 도식 첨부)
 > *아키텍처 설명:*
-> - 예시
+> - ** 수정 필요 **
 > - **Frontend**: Next.js 기반의 SSR 아키텍처
 > - **Backend**: Spring Boot 기반의 MSA 구조
 > - **AI Service**: Python 기반의 독립적인 추천 시스템
