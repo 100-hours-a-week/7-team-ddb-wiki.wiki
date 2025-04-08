@@ -1,26 +1,26 @@
-# 🐬 떡잎마을 방범대 위키
+# 🌼 떡잎마을 방범대 위키
 
-## 🎯 프로젝트 소개
+## 🐬 프로젝트 소개
 - [홈](Home)
 - [프로젝트 비전](0.-Vision)
 
-## 📖 기술 문서
+## 👩🏻‍💻 기술 문서
 - [AI 위키](1.-AI-Wiki)
 - [백엔드 위키](1.-Backend-Wiki)
 - [클라우드 위키](1.-Cloud-Wiki)
 - [프론트엔드 위키](1.-Frontend-Wiki)
 
-## 📋 프로젝트 관리
+## 📆 프로젝트 관리
 - [제품 백로그](2.-Product‐Backlog)
 - [릴리즈 계획](2.-Release‐Planning)
 - [로드맵](2.-Roadmap)
 - [스프린트 계획](2.-Sprint‐Planning)
 
 ## 📝 템플릿 모음
-### 회의록
+#### 회의록
 - [데일리 스크럼](4.-Daily‐Scrum‐Template)
 - [스프린트 백로그](4.-Sprint‐Backlog‐Template)
 
-### 회고
+#### 회고
 - [리뷰](3.-Review‐Template)
 - [회고록](3.-Retrospective‐Template)
