@@ -16,12 +16,14 @@
 - [로드맵](2.-Roadmap)
 - [스프린트 계획](2.-Sprint‐Planning)
 
+## 🗂️ 기획
+
 ## 📝 템플릿 모음
 #### 회의록
-- [데일리 스크럼](4.-Daily‐Scrum‐Template)
-- [스프린트 백로그](4.-Sprint‐Backlog‐Template)
+- [데일리 스크럼](5.-Daily‐Scrum‐Template)
+- [스프린트 백로그](5.-Sprint‐Backlog‐Template)
 
 #### 회고
-- [리뷰](3.-Review‐Template)
-- [회고록](3.-Retrospective‐Template)
+- [리뷰](4.-Review‐Template)
+- [회고록](4.-Retrospective‐Template)
 <br/>
