@@ -1,4 +1,4 @@
-# 📚 Wiki Navigation
+# 📚 떡잎마을 방범대 위키
 
 ## 🎯 Project Overview
 - [Home](Home)
