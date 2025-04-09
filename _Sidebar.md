@@ -27,6 +27,7 @@
 - [🗺️ 유저 저니맵](3.-유저-저니맵)
 - [📱 정보구조 설계 (화면 흐름도, IA)](3.-정보구조-설계-(화면-흐름도,-IA))
 - [📝 화면 설계서 & 기능 정의서](3.-화면-설계서-&-기능-정의서)
+- [🔢 화면 번호 체계](3.-화면-번호-체계)
 
 ## 📆 프로젝트 관리
 - [📋 제품 백로그](2.-Product‐Backlog)
@@ -43,6 +44,7 @@
 
 - [7일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/1)
 - [8일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/3)
+- [9일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/6)
 </details>
 
 ## 📝 템플릿 모음
