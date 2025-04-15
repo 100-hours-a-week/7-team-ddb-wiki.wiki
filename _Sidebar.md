@@ -37,6 +37,7 @@
 
 #### 🏃 스프린트
 - [1️⃣ 스프린트 1](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/2)
+- [2️⃣ 스프린트 2](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/12)
 
 #### 📢 데일리 스크럼
 <details>
@@ -45,6 +46,10 @@
 - [7일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/1)
 - [8일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/3)
 - [9일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/6)
+- [10일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/8)
+- [14일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/10)
+- [15일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/11)
+
 </details>
 
 ## 📝 템플릿 모음
