@@ -1,6 +1,6 @@
 # 🐬 Dolpin (돌핀) 
 
-<img width="539" alt="image" src="https://github.com/user-attachments/assets/05e8f94b-f484-461c-af22-c2067358bb2b" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/806ecac1-c490-4e59-877e-489569976f78" />
 
 - 프로젝트 기간 : 2025.04.01 ~  <br>
 _- [당신의 취향을 따라 헤엄치세요. - 서비스 바로가기](your-link)_
