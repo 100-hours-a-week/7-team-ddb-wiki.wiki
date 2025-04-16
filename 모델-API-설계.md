@@ -4,7 +4,7 @@
 
 | Method | Endpoint            | 설명                     |
 |--------|---------------------|--------------------------|
-| POST   | `/place/recommand`  | 사용자 쿼리를 기반으로 장소 추천 결과 반환 |
+| POST   | `/places/recommand`  | 사용자 쿼리를 기반으로 장소 추천 결과 반환 |
 
 
 ## 📥 요청 (Request)
@@ -83,7 +83,7 @@ sequenceDiagram
     participant AI_Server
 
     User->>Frontend: 자연어 쿼리 입력
-    Frontend->>Backend: POST /place/recommand
+    Frontend->>Backend: POST /places/recommand
     Backend->>AI_Server: 쿼리 전달
     AI_Server-->>Backend: 추천 장소 리스트 (place_id, score 등)
     Backend-->>Frontend: 위치 기반 정렬된 최종 장소 목록
@@ -96,7 +96,7 @@ sequenceDiagram
 
 **요청 예시**
 ```bash
-curl -X POST http://yourdomain.com/place/recommand \
+curl -X POST http://yourdomain.com/places/recommand \
   -H "Content-Type: application/json" \
   -d '{"userQuery": "주차 가능하고 커피가 맛있는 분위기 좋은 카페"}'
 ```
