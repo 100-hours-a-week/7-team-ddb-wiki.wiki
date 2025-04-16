@@ -34,6 +34,7 @@
 - [📅 릴리즈 계획](2.-Release‐Planning)
 - [🗺️ 로드맵](2.-Roadmap)
 - [📊 스프린트 계획](2.-Sprint‐Planning)
+- [📋 티켓 가이드라인](2.-티켓-가이드라인)
 
 #### 🏃 스프린트
 - [1️⃣ 스프린트 1](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/2)
