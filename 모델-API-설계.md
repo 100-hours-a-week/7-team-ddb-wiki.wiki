@@ -1,4 +1,4 @@
-https://docs.google.com/spreadsheets/d/1VrILZAyI9BK16POmlzgnwDzbv2hlvz6b1DneQws5te8/edit?gid=1878554884#gid=1878554884
+[API 명세서 구글 시트](https://docs.google.com/spreadsheets/d/1VrILZAyI9BK16POmlzgnwDzbv2hlvz6b1DneQws5te8/edit?gid=1878554884#gid=1878554884)
 
 # 🧠 장소 키워드 추출 API 명세서
 
