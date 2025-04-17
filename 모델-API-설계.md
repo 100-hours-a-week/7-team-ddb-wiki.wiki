@@ -1,4 +1,12 @@
+## 목차
+> - [API 명세서](#API-명세서)
+> - [🧠 장소 키워드 추출 API 명세서](#🧠-장소-키워드-추출-API-명세서)
+> - [📍 장소 추천 API 명세서](#📍-장소-추천-API-명세서)
+
+# API 명세서
 [API 명세서 구글 시트](https://docs.google.com/spreadsheets/d/1VrILZAyI9BK16POmlzgnwDzbv2hlvz6b1DneQws5te8/edit?gid=1878554884#gid=1878554884)
+
+---
 
 # 🧠 장소 키워드 추출 API 명세서
 
@@ -138,7 +146,7 @@ curl -X POST http://yourdomain.com/places/extract \
 
 | Method | Endpoint            | 설명                     |
 |--------|---------------------|--------------------------|
-| POST   | `/places/recommand`  | 사용자 쿼리를 기반으로 장소 추천 결과 반환 |
+| POST   | `/places/recommend`  | 사용자 쿼리를 기반으로 장소 추천 결과 반환 |
 
 
 ## 📥 요청 (Request)
@@ -166,7 +174,7 @@ curl -X POST http://yourdomain.com/places/extract \
 - **예시**:
 ```json
 {
-  "message": "recommand_success",
+  "message": "recommend_success",
   "data": [
     {"place_id": 21, "similarity_score": 2.45},
     {"place_id": 36, "similarity_score": 2.33},
@@ -217,7 +225,7 @@ sequenceDiagram
     participant AI_Server
 
     User->>Frontend: 자연어 쿼리 입력
-    Frontend->>Backend: POST /places/recommand
+    Frontend->>Backend: POST /places/recommend
     Backend->>AI_Server: 쿼리 전달
     AI_Server-->>Backend: 추천 장소 리스트 (place_id, score 등)
     Backend-->>Frontend: 위치 기반 정렬된 최종 장소 목록
@@ -230,7 +238,7 @@ sequenceDiagram
 
 **요청 예시**
 ```bash
-curl -X POST http://yourdomain.com/places/recommand \
+curl -X POST http://yourdomain.com/places/recommend \
   -H "Content-Type: application/json" \
   -d '{"userQuery": "주차 가능하고 커피가 맛있는 분위기 좋은 카페"}'
 ```
@@ -238,7 +246,7 @@ curl -X POST http://yourdomain.com/places/recommand \
 **응답 예시**
 ```json
 {
-  "message": "recommand_success",
+  "message": "recommend_success",
   "data": [
     {"place_id": 21, "similarity_score": 2.45},
     {"place_id": 36, "similarity_score": 2.33}
