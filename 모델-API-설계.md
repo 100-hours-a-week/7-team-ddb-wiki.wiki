@@ -174,7 +174,7 @@ curl -X POST http://yourdomain.com/places/extract \
 - **예시**:
 ```json
 {
-  "message": "recommend_success",
+  "message": "success",
   "data": [
     {"place_id": 21, "similarity_score": 2.45},
     {"place_id": 36, "similarity_score": 2.33},
@@ -246,7 +246,7 @@ curl -X POST http://yourdomain.com/places/recommend \
 **응답 예시**
 ```json
 {
-  "message": "recommend_success",
+  "message": "success",
   "data": [
     {"place_id": 21, "similarity_score": 2.45},
     {"place_id": 36, "similarity_score": 2.33}
