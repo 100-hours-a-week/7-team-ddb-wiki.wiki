@@ -170,11 +170,11 @@ curl -X POST http://yourdomain.com/keyword/extract \
 {
     "time": {"day": "금", "hour": 19},
     "data": [
-        {"keyword_id": 21, "similarity_score": 2.45},
-        {"keyword_id": 36, "similarity_score": 2.33},
-        {"keyword_id": 16, "similarity_score": 2.21},
-        {"keyword_id": 41, "similarity_score": 1.79},
-        {"keyword_id": 12, "similarity_score": 1.45}
+        {"keyword_id": 21, "similarity_score": 0.92},
+        {"keyword_id": 36, "similarity_score": 0.86},
+        {"keyword_id": 16, "similarity_score": 0.87},
+        {"keyword_id": 41, "similarity_score": 0.93},
+        {"keyword_id": 12, "similarity_score": 0.91}
     ]
 }
 ```
@@ -242,11 +242,11 @@ curl -X POST http://yourdomain.com/keyword/search \
 {
     "time": {"day": "금", "hour": 19},
     "data": [
-        {"keyword_id": 21, "similarity_score": 2.45},
-        {"keyword_id": 36, "similarity_score": 2.33},
-        {"keyword_id": 16, "similarity_score": 2.21},
-        {"keyword_id": 41, "similarity_score": 1.79},
-        {"keyword_id": 12, "similarity_score": 1.45}
+        {"keyword_id": 21, "similarity_score": 0.92},
+        {"keyword_id": 36, "similarity_score": 0.86},
+        {"keyword_id": 16, "similarity_score": 0.87},
+        {"keyword_id": 41, "similarity_score": 0.93},
+        {"keyword_id": 12, "similarity_score": 0.91}
     ]
 }
 ```
