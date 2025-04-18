@@ -168,7 +168,7 @@ curl -X POST http://yourdomain.com/keyword/extract \
 - **예시**:
 ```json
 {
-    "time": {"day": 금, "hour": 19},
+    "time": {"day": "금", "hour": 19},
     "data": [
         {"keyword_id": 21, "similarity_score": 2.45},
         {"keyword_id": 36, "similarity_score": 2.33},
@@ -240,7 +240,7 @@ curl -X POST http://yourdomain.com/keyword/search \
 **응답 예시**
 ```json
 {
-    "time": {"day": 금, "hour": 19},
+    "time": {"day": "금", "hour": 19},
     "data": [
         {"keyword_id": 21, "similarity_score": 2.45},
         {"keyword_id": 36, "similarity_score": 2.33},
