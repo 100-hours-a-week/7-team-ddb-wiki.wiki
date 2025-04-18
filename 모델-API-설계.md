@@ -8,7 +8,7 @@
 
 | Method | Endpoint         | 설명                                 |
 |--------|------------------|--------------------------------------|
-| POST   | `/places/extract` | 장소 정보 데이터로부터 키워드 및 소개 문장 추출 |
+| POST   | `keyword/extract` | 장소 정보 데이터로부터 키워드 및 소개 문장 추출 |
 
 ## 📥 요청 (Request)
 
@@ -89,7 +89,7 @@ sequenceDiagram
     participant AI_Server
 
     Backoffice->>Backend: 장소 정보 등록 or 수정
-    Backend->>AI_Server: POST /places/extract
+    Backend->>AI_Server: POST /keyword/extract
     AI_Server-->>Backend: 키워드 & 소개 문장 생성
     Backend-->>Backoffice: 키워드 및 요약 저장 or 표시
 ```
@@ -99,7 +99,7 @@ sequenceDiagram
 
 **요청 예시**
 ```bash
-curl -X POST http://yourdomain.com/places/extract \
+curl -X POST http://yourdomain.com/keyword/extract \
   -H "Content-Type: application/json" \
   -d '{
     "placeId": "12345",
@@ -140,7 +140,7 @@ curl -X POST http://yourdomain.com/places/extract \
 
 | Method | Endpoint            | 설명                     |
 |--------|---------------------|--------------------------|
-| POST   | `/places/recommend`  | 사용자 쿼리를 기반으로 장소 추천 결과 반환 |
+| POST   | `keyword/search`  | 사용자 쿼리를 기반으로 유사 키워드 리스트 반환 |
 
 
 ## 📥 요청 (Request)
@@ -149,7 +149,7 @@ curl -X POST http://yourdomain.com/places/extract \
 - **Body** 예시:
 ```json
 {
-  "userQuery": "주차 가능하고 커피가 맛있는 분위기 좋은 카페"
+  "userQuery": "내일 저녁에 예약 가능한 회식장소 알려줘, 메뉴는 해산물로"
 }
 ```
 
@@ -164,18 +164,18 @@ curl -X POST http://yourdomain.com/places/extract \
 ## 📤 응답 (Response)
 
 #### ✅ 200 OK
-- **의미**: 장소 추천 성공
+- **의미**: 유사 키워드 추출 성공
 - **예시**:
 ```json
 {
-  "message": "success",
-  "data": [
-    {"place_id": 21, "similarity_score": 2.45},
-    {"place_id": 36, "similarity_score": 2.33},
-    {"place_id": 16, "similarity_score": 2.21},
-    {"place_id": 41, "similarity_score": 1.79},
-    {"place_id": 12, "similarity_score": 1.45}
-  ]
+    "time": {"day": 금, "hour": 19},
+    "data": [
+        {"keyword_id": 21, "similarity_score": 2.45},
+        {"keyword_id": 36, "similarity_score": 2.33},
+        {"keyword_id": 16, "similarity_score": 2.21},
+        {"keyword_id": 41, "similarity_score": 1.79},
+        {"keyword_id": 12, "similarity_score": 1.45}
+    ]
 }
 ```
 
@@ -202,11 +202,11 @@ curl -X POST http://yourdomain.com/places/extract \
 
 ## 🧩 시스템 내 역할 및 연동 구조
 
-이 API는 사용자의 자연어 쿼리를 기반으로, AI 추천 시스템과 백엔드 서버 간의 연동을 통해 **개인화된 장소 추천 결과**를 생성하고 반환하는 핵심 역할을 수행합니다.
+이 API는 사용자의 자연어 쿼리를 기반으로, AI 추천 시스템과 백엔드 서버 간의 연동을 통해 **개인화된 장소 추천을 위한 핵심 키워드**를 생성하고 반환하는 핵심 역할을 수행합니다.
 
 - 사용자의 쿼리는 먼저 백엔드 서버로 전달되며,
-- 백엔드는 이를 AI 서버에 전달하여 **유사도 기반 추천 장소 목록**(place_id, similarity_score 등)을 받습니다.
-- 받은 결과를 사용자 위치, 필터 조건 등에 따라 정렬하거나 가공한 후,
+- 백엔드는 이를 AI 서버에 전달하여 **시간, 유사 키워드 리스트**(time, keyword_id, score 등)을 받습니다.
+- 받은 결과를 사용자 위치, 시간, 유사도, 필터 조건 등에 따라 정렬하거나 가공한 후,
 - 최종적으로 프론트엔드에 전달합니다.
 
 이렇게 API는 AI 모델과 서비스 로직을 연결하는 **중간 허브 역할**을 하며, 다양한 부가 로직(정렬, 필터링, 로그 저장 등)의 진입점으로 동작합니다.
@@ -219,10 +219,10 @@ sequenceDiagram
     participant AI_Server
 
     User->>Frontend: 자연어 쿼리 입력
-    Frontend->>Backend: POST /places/recommend
+    Frontend->>Backend: POST /keyword/search
     Backend->>AI_Server: 쿼리 전달
-    AI_Server-->>Backend: 추천 장소 리스트 (place_id, score 등)
-    Backend-->>Frontend: 위치 기반 정렬된 최종 장소 목록
+    AI_Server-->>Backend: 시간, 유사 키워드 리스트 (time, keyword_id, score 등)
+    Backend-->>Frontend: 위치, 시간, 유사도 기반 정렬된 최종 장소 목록
     Frontend-->>User: 추천 결과 표시
 ```
 
@@ -232,18 +232,21 @@ sequenceDiagram
 
 **요청 예시**
 ```bash
-curl -X POST http://yourdomain.com/places/recommend \
+curl -X POST http://yourdomain.com/keyword/search \
   -H "Content-Type: application/json" \
-  -d '{"userQuery": "주차 가능하고 커피가 맛있는 분위기 좋은 카페"}'
+  -d '{"userQuery": "내일 저녁에 예약 가능한 회식장소 알려줘, 메뉴는 해산물로"}'
 ```
 
 **응답 예시**
 ```json
 {
-  "message": "success",
-  "data": [
-    {"place_id": 21, "similarity_score": 2.45},
-    {"place_id": 36, "similarity_score": 2.33}
-  ]
+    "time": {"day": 금, "hour": 19},
+    "data": [
+        {"keyword_id": 21, "similarity_score": 2.45},
+        {"keyword_id": 36, "similarity_score": 2.33},
+        {"keyword_id": 16, "similarity_score": 2.21},
+        {"keyword_id": 41, "similarity_score": 1.79},
+        {"keyword_id": 12, "similarity_score": 1.45}
+    ]
 }
 ```
