@@ -3,9 +3,9 @@
 
 신규 서비스를 위해 **인프라를 처음부터 구축**해야 하는 상황이다. 
 
-개발 기간이 2주로 매우 짧고, **서비스 초기 트래픽** 또한 많지 않을 것으로 예상된다.
+개발 기간이 2주로 매우 짧고, MVP 단계에서는 사용자 수가 많지 않을 것으로 예상됨에 따라, 빠르게 시장에 진입하고 검증을 받기 위한 전략으로 Big Bang 배포 방식을 채택하였다.
 
-따라서 **빅뱅(Big Bang) 배포**를 통해 빠르게 시장에 진입하고, 최소한의 인프라로 일괄 배포하는 전략을 제안한다.
+이 방식은 GCP 기반의 단순한 인프라 환경에 Spring, FastAPI, Next.js로 구성된 서비스를 수작업으로 일괄 배포하는 구조이다.
 
 ## 2. 도입 배경 및 필요성
 
@@ -34,45 +34,39 @@
 - GitHub는 Jenkins, GitHub Actions, GitLab CI 같은 CI/CD 도구들과 쉽게 연동된다. push만 해도 테스트, 배포가 자동으로 수행될 수 있다.
 - FTP는 자동화가 거의 불가능하며, 수동으로 배포, 테스트, 수정해야 한다. 반복 작업에 시간을 낭비하게 된다.
 
-### 2.2 GCP vs AWS
+### 2.2 GCP
 
-**GCP 리소스를 사용하는 이유**
+Dolpin 프로젝트는 이번 MVP 개발에서는 GCP(Google Cloud Platform)를 선택하였다. 가장 큰 이유는 GCP 프로모션 크레딧 제공 정책이 개발 속도와 비용 측면에서 명확한 이점을 주었기 때문이다.
 
-- 비용 절감과 MVP 개발 초기 속도 확보를 위해, 본 프로젝트는 GCP 리소스를 중심으로 인프라를 구성하였다. 특히 GCP는 신생 개발팀에게 제공하는 프로모션 크레딧, 낮은 GPU 단가, 간단한 인스턴스 운영 방식 등에서 초기 스타트업에게 매우 유리한 조건을 제공한다.
+**GCP 신규 사용자 크레딧 활용**
 
-**목표**
-
-- GCP 리소스를 사용하는 핵심 목적은, 동일한 성능의 인프라를 더 낮은 비용으로 확보하는 것이다. AI 모델을 GCP에만 배치했을 때와 전체 리소스를 AWS로만 운용했을 때를 비교하여 실제로 발생하는 절감 비용을 수치화함으로써 GCP 활용의 당위성을 설명한다.
-
-**추가적 이점**
-
-- GCP는 크레딧 소진 전까지 GPU 인스턴스 무상 사용이 가능하다.
-- GCP는 사용량에 따라 추가 할인도 제공되며, 서비스 초기 MVP 개발 및 AI 테스트 단계에 매우 효율적이다.
+- GCP는 신규 가입자에게 별도 심사나 조건 없이 300달러의 크레딧을 즉시 제공하며, 이 금액은 Compute Engine, Cloud SQL, Storage, Application Load Balancer 등 GCP의 거의 모든 주요 리소스에서 자유롭게 사용 가능하다.
+- Dolpin은 Spring(BE), FastAPI(AI), Next.js(FE)로 구성된 3개의 VM 인스턴스, Cloud SQL, ALB 등을 운영 중이며, 이 모든 리소스를 300달러 크레딧으로 감당한다.
+- 크레딧 유효 기간은 90일로, 짧은 MVP 개발 일정에는 전혀 부담 없는 충분한 기간이다.
 
 ### 2.3 Big Bang 배포
 
 | 항목 | 설명 |
 | --- | --- |
-| **빠른 시장 진입** | 2주라는 촉박한 일정 내 MVP를 완성하고 배포해야 했기 때문에, 자동화보다는 간단한 수작업(Big Bang) 배포가 더 유리했음 |
-| **낮은 초기 트래픽 수용성** | 사용자 수가 적은 초기 단계에서는 짧은 다운타임조차도 수용 가능하여, 무중단 배포 필요성이 크지 않음 |
-| **단순하고 명확한 인프라** | GCP 기반 Compute Engine 4대 + Cloud SQL + Load Balancer 등 최소 구성으로, 별도의 자동화 없이도 직접 관리가 가능함 |
-| **운영 주체의 숙련도** | 클라우드에 익숙한 개발자 2명이 SSH를 통한 수작업 배포 및 문제 대응을 수행할 수 있어, 통제력과 대응 속도가 높음 |
-| **자원 최적화(시간·비용)** | 초기에는 CI/CD 시스템 구축보다 핵심 기능 개발에 리소스를 집중하고자 함 |
+| **빠른 시장 진입** | 2주라는 촉박한 일정 내 서비스를 빠르게 테스트하고 사용자 반응을 확인하기 위해 간단한 수작업 배포 방식 선택 |
+| **낮은 초기 트래픽** | 커뮤니티 및 추천 기능은 초기 사용자 확보 후 점진적으로 확장되므로, 다운타임 이슈가 서비스 품질에 미치는 영향이 크지 않음 |
+| **단순한 인프라 구조** | GCP 기반 Compute Engine 3대 + Cloud SQL + ALB 등 최소 구성으로, 별도의 자동화 없이도 직접 관리가 가능함 |
+| **자원 최적화(시간·비용)** | CI/CD 시스템 구축보다 핵심 기능 개발에 리소스를 집중하는 것이 더 중요한 단계 |
 
-> 하지만 빅뱅 배포는 **다운타임, 인적 오류, 담당자 의존도** 등의 한계를 가지며, 사용자 수 증가 및 서비스 확장에 따라 자동화된 배포 체계(CI/CD)로의 전환이 필연적이다.
+> 하지만 빅뱅 배포는 다운타임, 인적 오류, 담당자 의존도 등의 한계를 가지며, 사용자 수 증가 및 서비스 확장에 따라 자동화된 배포 체계(CI/CD)로의 전환이 필연적이다.
 > 
 
 ## 3. 목표 & 적용 범위
 
-### **목표**
+- **목표**
 
-- 최소 구성의 클라우드 인프라를 신속히 구축하고, 서비스 전체를 **빅뱅 방식으로 일괄 배포**
-- 다운타임 15분 이내로 관리, 기능별 인스턴스 분리를 통해 **향후 확장성** 대비
+  - 최소 구성의 클라우드 인프라를 신속히 구축하고, 서비스 전체를 **빅뱅 방식으로 일괄 배포**
+  - 다운타임 15분 이내로 관리, 기능별 인스턴스 분리를 통해 **향후 확장성** 대비
 
-### **적용 범위**
+- **적용 범위**
 
-- **운영 환경**: 실제 사용자 대상 배포 (초기 트래픽이 낮은 상황)
-- **인스턴스 구성**: Bastion+NAT(통합), Application 서버, Cloud SQL, Load Balancer, Cloud Storage, Cloud DNS
+  - **운영 환경**: 실제 사용자 대상 배포 (초기 트래픽이 낮은 상황)
+  - **인스턴스 구성**: Bastion+NAT(통합), Application 서버, Cloud SQL, Load Balancer, Cloud Storage, Cloud DNS
 
 ## 4. 설계 상세
 
@@ -91,14 +85,14 @@
 
 - **구성 요소**
 
-| 구성 요소 | 설명 |
-| --- | --- |
-| **Instance** | 실제 서비스가 동작하는 서버. 보안을 위해 **private subnet**에 배치하고, 기능별로 분리(예: 웹/백엔드)하여 추후 스케일 확장이 쉽도록 설계. |
-| **Bastion + NAT** | • Public subnet에 위치한 Bastion Host를 통해 **개발자 SSH 접근**을 제어. <br>• NAT 기능도 동시에 수행하여 private subnet 인스턴스들의 외부 통신을 지원. <br>• 두 역할을 하나의 인스턴스로 통합해 **비용 효율** 극대화. |
-| **Cloud SQL** | 클라우드 관리형 DB 서비스. 자동 백업, 장애 복구 지원 등 운영 편의성이 높아, 빠른 개발과 안정적 운영에 적합. |
-| **Load Balancer** | 트래픽 분산 및 고가용성 제공. 서버마다 개별 리버스 프록시를 구성하는 대신, 클라우드의 관리형 로드밸런서를 활용해 유지보수 부담을 줄임. |
-| **Cloud Storage** | 정적 파일(이미지 등)을 저장하는 클라우드 스토리지. 사용량에 따라 자동 확장 가능하며, 높은 내구성과 가용성을 제공. |
-| **Cloud DNS** | 도메인 기반 접근 지원. |
+  | 구성 요소 | 설명 |
+  | --- | --- |
+  | **Instance** | 실제 서비스가 동작하는 서버. 보안을 위해 **private subnet**에 배치하고, 기능별로 분리(예: 웹/백엔드)하여 추후 스케일 확장이 쉽도록 설계. |
+  | **Bastion + NAT** | • Public subnet에 위치한 Bastion Host를 통해 **개발자 SSH 접근**을 제어. <br>• NAT 기능도 동시에 수행하여 private subnet 인스턴스들의 외부 통신을 지원. <br>• 두 역할을 하나의 인스턴스로 통합해 **비용 효율** 극대화. |
+  | **Cloud SQL** | 클라우드 관리형 DB 서비스. 자동 백업, 장애 복구 지원 등 운영 편의성이 높아, 빠른 개발과 안정적 운영에 적합. |
+  | **Load Balancer** | 트래픽 분산 및 고가용성 제공. 서버마다 개별 리버스 프록시를 구성하는 대신, 클라우드의 관리형 로드밸런서를 활용해 유지보수 부담을 줄임. |
+  | **Cloud Storage** | 정적 파일(이미지 등)을 저장하는 클라우드 스토리지. 사용량에 따라 자동 확장 가능하며, 높은 내구성과 가용성을 제공. |
+  | **Cloud DNS** | 도메인 기반 접근 지원. |
 - **사용 이유**
     - GCP Load Balancer vs Nginx
         - 무중단 배포 및 헬스 체크 기반 트래픽 제어
@@ -122,19 +116,20 @@
             | **가용성 보장** | 고가용성 내장 (멀티 리전/존 대응) | 단일 장애점 → 별도 이중화 필요 |
             | **헬스 체크/확장성** | 기본 제공 | 수동 구성 필요 |
         - 결론 : GCP Load Balancer 사용
-    - Cloud Storage vs Persistent Disk
-        - 정적 파일 저장소로의 활용
-        PD에 비해 스토리지 용량 제한이 사실상 없으며, 정적 파일 저장소로서 부담을 최소화할 수 있다.
-        HTTP 기반으로 정적 파일에 직접 접근 가능하며, CDN 연동 시 빠른 응답 성능도 확보할 수 있다.
-        - 서비스 로그 / 백업 파일 저장 용도
-        GCS는 백업, 로그 파일을 저렴한 비용으로 무제한 저장할 수 있으며, Lifecycle Rule 설정을 통해 자동 삭제/이동도 가능하다.
-        PD는 로그가 지속적으로 누적되면 디스크 용량 초과로 인한 서비스 장애 가능성이 존재하며, 운영자가 수동으로 파일을 정리하거나 디스크 용량을 확장해야 한다.
+    - GCP Cloud Storage vs Persistent Disk
         - VM 간 공유 저장소 역할
-        GCS는 URL 또는 Signed URL을 통해 **여러 VM 간 동일 파일을 손쉽게 공유**할 수 있으며, 동시에 접근 가능하다.
-        PD는 특정 VM에만 마운트되어 사용할 수 있으며, 여러 VM 간 디스크 공유를 위해서는 복잡한 NFS 구성 또는 파일 복제 작업이 필요하다.
+            
+            AI 서버는 장소의 이미지를 크롤링하여 저장하며, 해당 이미지는 프론트엔드에서 사용자에게 보여주기 위해 사용된다. Persistent Disk는 단일 VM에만 마운트되기 때문에, 크롤링한 이미지 파일을 프론트엔드 서버에서 사용하려면 공유 디스크 구성, 파일 복사, 별도의 API 게이트웨이 개발 등 번거롭고 복잡한 작업이 필요하다.
+            GCS는 이미지를 업로드한 후 URL 하나만 공유하면 다른 서버에서도 즉시 접근 가능하기 때문에, 서버 간 통신 없이 간단하고 효율적으로 파일을 공유할 수 있다.
+            
+        - 정적 파일 저장소로의 활용
+        장소 이미지는 실시간으로 자주 변경되지 않기 때문에, 정적 파일 저장소인 GCS와 잘 맞는다. 필요할 경우 Cloud CDN과 연동하여 이미지 로딩 속도를 개선할 수도 있어, 사용자 경험 측면에서도 유리하다.
+        - 서비스 로그 / 백업 파일 저장 용도
+        PD는 로그가 지속적으로 누적되면 디스크 용량 초과로 인한 서비스 장애 가능성이 존재하며, 운영자가 수동으로 파일을 정리하거나 디스크 용량을 확장해야 한다.
+        GCS는 백업, 로그 파일을 저렴한 비용으로 무제한 저장할 수 있으며, Lifecycle Rule 설정을 통해 자동 삭제/이동도 가능하다.
         - 보안 및 접근 제어
-        GCS는 IAM 기반의 접근 제어를 통해 **버킷, 폴더, 객체 단위까지 권한을 세밀하게 설정**할 수 있다.
-        PD는 VM 내 파일 권한 설정에 의존하므로, **세밀한 외부 접근 제어나 감사 로깅에는 한계**가 있다.
+        PD는 VM 내 파일 권한 설정에 의존하므로, 세밀한 외부 접근 제어나 감사 로깅에는 한계가 있다.
+        GCS는 IAM 기반의 접근 제어를 통해 버킷, 폴더, 객체 단위까지 권한을 세밀하게 설정할 수 있다.
         - 결론 : GCP Cloud Storage 사용
 
 ### 4.2 배포 상세
@@ -156,25 +151,6 @@
 | 5 | 애플리케이션 실행 | 개발자, 배포 책임자 | `nohup` 명령어 사용 | 2~3분 | ⭕ | 로그 및 포트 확인 필수 |
 | 6 | 상태 점검 및 기능 확인 | 배포 책임자 | `curl`, 브라우저, Cloud Monitoring | 2분 | ✖ | 오류 시 롤백 여부 판단 |
 | 7 | 최종 완료 보고 | 배포 책임자 | 채널 공유, 모니터링 대시보드 | 1분 | ✖ | 장애 발생 시 대응 |
-```
-[ 운영자 ]
-     │
-     ▼
-[Bastion VM 접속]
-     │
-     ▼
-[deploy.sh 실행]
-     │
-     ├─▶ [Frontend VM 접속 → 기존 프로세스 종료 → 최신 코드 Pull → (의존성 설치: 최초 1회 또는 변경 시) → 실행]
-     ├─▶ [Spring VM 접속 → 기존 프로세스 종료 → 최신 코드 Pull → (의존성 설치: 최초 1회 또는 변경 시) → 실행]
-     └─▶ [FastAPI VM 접속 → 기존 프로세스 종료 → 최신 코드 Pull → (의존성 설치: 최초 1회 또는 변경 시) → 실행]
-     │
-     ▼
-[배포 완료 → 상태 점검 (curl, 로그 확인, 도메인 접속)]
-     │
-     ▼
-[Discord/내부 채널 공지 → Cloud Monitoring 연속 확인]
-```
 
 **수동 체크리스트**
 
@@ -195,53 +171,6 @@
 ### 4.3 설정 · 스크립트 명세
 
 
-**FE**
-
-```bash
-#!/bin/bash
-
-ZONE="asia-northeast3-a"
-INSTANCE="fe-instance"
-APP_DIR="/home/ubuntu/app"
-REPO_URL="https://github.com/100-hours-a-week/7-team-ddb-fe.git"
-PORT=3000
-
-echo "[Frontend] $INSTANCE 배포 시작..."
-
-gcloud compute ssh "$INSTANCE" --zone "$ZONE" --command "
-  set -e
-
-  echo '[1] 패키지 설치 (최초 1회 또는 필요 시만)'
-  if ! command -v node &> /dev/null; then
-    sudo apt update -y && sudo apt upgrade -y
-    sudo apt install -y git curl
-    curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-    sudo apt install -y nodejs
-    npm install -g npm serve
-  fi
-
-  echo '[2] 디렉토리 준비 및 코드 다운로드'
-  mkdir -p $APP_DIR
-  cd $APP_DIR
-  if [ ! -d .git ]; then
-    git clone $REPO_URL .
-  else
-    git pull origin main
-  fi
-
-  echo '[3] 기존 프로세스 종료'
-  PID=\$(lsof -ti:$PORT)
-  if [ -n \"\$PID\" ]; then
-    kill -9 \$PID
-  fi
-
-  echo '[4] 빌드 및 실행'
-  npm install
-  npm run build
-  nohup npm run start > next.log 2>&1 &
-"
-```
-
 **BE**
 
 ```bash
@@ -257,28 +186,27 @@ echo "[Spring] $INSTANCE 배포 시작..."
 
 gcloud compute ssh "$INSTANCE" --zone "$ZONE" --command "
   set -e
-
-  echo '[1] 패키지 설치 (최초 1회 또는 필요 시만)'
-  if ! command -v java &> /dev/null; then
-    sudo apt update -y && sudo apt upgrade -y
-    sudo apt install -y git openjdk-17-jdk gradle
-  fi
-
-  echo '[2] 디렉토리 준비 및 코드 다운로드'
+  
+  # [1] Java 및 Gradle 설치 
+  sudo apt update -y && sudo apt upgrade -y
+  sudo apt install -y git openjdk-17-jdk gradle
+ 
+  # [2] 앱 디렉토리 생성 및 Git 저장소에서 코드 다운로드
   mkdir -p $APP_DIR
   cd $APP_DIR
   if [ ! -d .git ]; then
-    git clone $REPO_URL .
+    git clone $REPO_URL .   # 최초 클론
   else
-    git pull origin main
+    git pull origin main    # 변경 사항 반영
   fi
-
-  echo '[3] 기존 프로세스 종료'
+  
+  # [3] 포트 사용 중인 기존 프로세스 종료
   PID=\$(lsof -ti:$PORT)
   if [ -n \"\$PID\" ]; then
     kill -9 \$PID
   fi
-
+  
+  # [4] 애플리케이션 빌드 및 백그라운드 실행
   echo '[4] 빌드 및 실행'
   ./gradlew build -x test
   nohup java -jar build/libs/*.jar > app.log 2>&1 &
@@ -301,32 +229,76 @@ echo "[FastAPI] $INSTANCE 배포 시작..."
 gcloud compute ssh "$INSTANCE" --zone "$ZONE" --command "
   set -e
 
-  echo '[1] 패키지 설치 (최초 1회 또는 필요 시만)'
-  if ! command -v python3 &> /dev/null; then
-    sudo apt update -y && sudo apt upgrade -y
-    sudo apt install -y git python3 python3-pip
-    pip3 install --upgrade pip
-    pip3 install fastapi uvicorn
-  fi
+  # [1] Python3 및 pip 설치 
+  sudo apt update -y && sudo apt upgrade -y
+  sudo apt install -y git python3 python3-pip
+  pip3 install --upgrade pip
+  pip3 install fastapi uvicorn
 
-  echo '[2] 디렉토리 준비 및 코드 다운로드'
+  # [2] 앱 디렉토리 생성 및 Git 저장소에서 코드 다운로드
   mkdir -p $APP_DIR
   cd $APP_DIR
   if [ ! -d .git ]; then
-    git clone $REPO_URL .
+    git clone $REPO_URL .   # 최초 클론
   else
-    git pull origin main
+    git pull origin main    # 변경 사항 반영
   fi
-
-  echo '[3] 기존 프로세스 종료'
+  
+  # [3] 포트 사용 중인 기존 프로세스 종료
   PID=\$(lsof -ti:$PORT)
   if [ -n \"\$PID\" ]; then
     kill -9 \$PID
   fi
 
+  # [4] 의존성 설치 및 애플리케이션 실행
   echo '[4] 실행'
   pip3 install -r requirements.txt
   nohup uvicorn main:app --host 0.0.0.0 --port $PORT > uvicorn.log 2>&1 &
+"
+```
+
+**FE**
+
+```bash
+#!/bin/bash
+
+ZONE="asia-northeast3-a"
+INSTANCE="fe-instance"
+APP_DIR="/home/ubuntu/app"
+REPO_URL="https://github.com/100-hours-a-week/7-team-ddb-fe.git"
+PORT=3000
+
+echo "[Frontend] $INSTANCE 배포 시작..."
+
+gcloud compute ssh "$INSTANCE" --zone "$ZONE" --command "
+  set -e
+  
+  # [1] Node.js 설치 및 serve 글로벌 설치
+  sudo apt update -y && sudo apt upgrade -y
+  sudo apt install -y git curl
+  curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+  sudo apt install -y nodejs
+  npm install -g npm serve
+  
+  # [2] 앱 디렉토리 생성 및 Git 저장소에서 코드 다운로드
+  mkdir -p $APP_DIR
+  cd $APP_DIR
+  if [ ! -d .git ]; then
+    git clone $REPO_URL .   # 최초 클론
+  else
+    git pull origin main    # 변경 사항 반영
+  fi
+  
+  # [3] 포트 사용 중인 기존 프로세스 종료
+  PID=\$(lsof -ti:$PORT)
+  if [ -n \"\$PID\" ]; then
+    kill -9 \$PID
+  fi
+  
+  # [4] 앱 의존성 설치 및 빌드, 백그라운드 실행
+  npm install
+  npm run build
+  nohup npm run start > next.log 2>&1 &
 "
 ```
 
@@ -385,12 +357,12 @@ gcloud compute ssh "$INSTANCE" --zone "$ZONE" --command "
 
 ## 7. 결론 및 향후 계획
 
+- **결론**
+  - 본 단계에서는 빅뱅 방식의 수작업 배포를 통해, 짧은 기간 안에 서비스를 전체적으로 가동시키는 데 집중했다.
 
-본 단계에서는 빅뱅 방식의 수작업 배포를 통해, 짧은 기간 안에 서비스를 전체적으로 가동시키는 데 집중했다.
+  - 서비스가 본격 성장하기 전까지는 문제없이 운영 가능하지만, 확장성(Scalability)과 다운타임 측면에서 한계가 명확하다.
 
-서비스가 본격 성장하기 전까지는 문제없이 운영 가능하지만, 확장성(Scalability)과 다운타임 측면에서 한계가 명확하다.
+- **향후 계획**
 
-### 향후 계획
-
-- 2단계에서 CI(지속적 통합) 파이프라인을 도입하여, 코드 통합 및 빌드·테스트 자동화를 구축할 예정이다.
-- 점차 배포 자동화, 무중단 배포 전략(Blue-Green / Rolling Update 등)도 모색할 것이며, 이로써 안정적인 서비스를 제공하고 배포 리스크를 줄이고자 한다.
+  - 2단계에서 CI(지속적 통합) 파이프라인을 도입하여, 코드 통합 및 빌드·테스트 자동화를 구축할 예정이다.
+  - 점차 배포 자동화, 무중단 배포 전략(Blue-Green / Rolling Update 등)도 모색할 것이며, 이로써 안정적인 서비스를 제공하고 배포 리스크를 줄이고자 한다.
