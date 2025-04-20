@@ -1,11 +1,11 @@
 ## 목차
-> - [🧠 장소 키워드 추출 API 명세서](#place-keyword-api)
+> - [🧠 장소 키워드 추출 API 명세서](#keyword-extract-api)
 >   - [🔗 엔드포인트](#extract-endpoint)
 >   - [📥 요청 (Request)](#extract-request)
 >   - [📤 응답 (Response)](#extract-response)
 >   - [🔌 전체 서비스 흐름에서의 API 역할](#extract-role)
 >   - [🧪 테스트 호출 예시](#extract-test)
-> - [📍 장소 추천 API 명세서](#place-recommendation-api)
+> - [📍 유사 키워드 검색 API 명세서](#keyword-search-api)
 >   - [🔗 엔드포인트](#search-endpoint)
 >   - [📥 요청 (Request)](#search-request)
 >   - [📤 응답 (Response)](#search-response)
@@ -18,7 +18,7 @@
 
 <br/>
 
-# 🧠 장소 키워드 추출 API 명세서 <a name="place-keyword-api"></a>
+# 🧠 장소 키워드 추출 API 명세서 <a name="keyword-extract-api"></a>
 
 ## 🔗 엔드포인트 <a name="extract-endpoint"></a>
 
@@ -138,7 +138,7 @@ curl -X POST http://yourdomain.com/keyword/extract \
 
 <br/>
 
-# 📍 장소 추천 API 명세서 <a name="place-recommendation-api"></a>
+# 📍 유사 키워드 검색 API 명세서 <a name="keyword-search-api"></a>
 
 ## 🔗 엔드포인트 <a name="search-endpoint"></a>
 
