@@ -44,6 +44,28 @@ Dolpin 프로젝트는 이번 MVP 개발에서는 GCP(Google Cloud Platform)를 
 - Dolpin은 Spring(BE), FastAPI(AI), Next.js(FE)로 구성된 3개의 VM 인스턴스, Cloud SQL, ALB 등을 운영 중이며, 이 모든 리소스를 300달러 크레딧으로 감당한다.
 - 크레딧 유효 기간은 90일로, 짧은 MVP 개발 일정에는 전혀 부담 없는 충분한 기간이다.
 
+**GCP 비용 계산**
+| service_display_name         | name                                                                                          | quantity   | region          | total_price, USD |
+|-----------------------------|-----------------------------------------------------------------------------------------------|------------|------------------|------------------|
+| Instances (Compute Engine)  | N1 Predefined Instance Core running in Seoul                                                  | 1460.0     | asia-northeast3  | 59.30228         |
+| Instances (Compute Engine)  | N1 Predefined Instance Ram running in Seoul                                                   | 5475.0     | asia-northeast3  | 29.66902         |
+| Instances (Compute Engine)  | Storage PD Capacity in Seoul                                                                  | 20.0       | asia-northeast3  | 1.04             |
+| Instances 2 (Compute Engine)| Micro Instance with burstable CPU running in Seoul                                            | 730.0      | asia-northeast3  | 6.716            |
+| Instances 2 (Compute Engine)| Balanced PD Capacity in Seoul                                                                 | 10.0       | asia-northeast3  | 1.3              |
+| MySQL (Cloud SQL)           | Cloud SQL for MySQL: Zonal - Micro instance in Seoul                                          | 730.0      | asia-northeast3  | 10.001           |
+| MySQL (Cloud SQL)           | Cloud SQL for MySQL: Zonal - Standard storage in Seoul                                        | 73000.0    | asia-northeast3  | 22.1             |
+| Cloud Load Balancing        | Regional External Application Load Balancer Inbound Data Processing for Seoul                | 100.0      |                  | 1.2              |
+| Cloud Load Balancing        | Regional External Application Load Balancer Outbound Data Processing for Seoul               | 100.0      |                  | 1.2              |
+| Cloud Load Balancing        | Regional External Proxy Network Load Balancer Forwarding Rule Minimum for Seoul              | 1.0        |                  | 27.74            |
+| Cloud DNS                   | ManagedZone                                                                                   | 2.0        | global           | 0.4              |
+| Cloud DNS                   | DNS Query (port 53)                                                                           | 10000000.0 | global           | 4.0              |
+| Cloud Storage               | Standard Storage Seoul                                                                        | 100.0      | asia-northeast3  | 2.3              |
+|                             |                                                                                               |            |                  |                  |
+|                             |                                                                                               |            | Total Price      | 166.9683          |
+
+AI 서버는 평상시 Jetson Nano를 활용하여 자체적으로 구축하므로, 이번 비용 계산에서는 AI 인스턴스를 제외하였다. 24시간 운영 기준으로 약 167달러가 산출되었으며, 개발(dev) 및 운영(prod) 환경을 구분하고 운영 시간을 하루 15시간으로 조정할 경우, 총 예상 비용은 167 * 2 * 0.625 = 208.75달러로 계산된다.
+
+
 ### 2.3 Big Bang 배포
 
 | 항목 | 설명 |
