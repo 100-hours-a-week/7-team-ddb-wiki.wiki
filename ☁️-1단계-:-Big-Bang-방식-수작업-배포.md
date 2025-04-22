@@ -156,6 +156,10 @@ AI 서버는 평상시 Jetson Nano를 활용하여 자체적으로 구축하므�
 
 ### 4.2 배포 상세
 
+**Git Branch 전략** <br>
+<img width="744" alt="git-branch" src="https://github.com/user-attachments/assets/ec83cd18-90ed-4959-8aef-344ba3c5f070" />
+
+
 **배포 결정 및 스케줄 확인**
 
 - 담당자(배포 책임자)가 당일 배포 일정을 확정 후 팀원에게 공지
