@@ -53,6 +53,13 @@
 - [10일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/8)
 - [14일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/10)
 - [15일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/11)
+- [16일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/18)
+- [17일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/23)
+- [18일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/24)
+- [21일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/25)
+- [22일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/27)
+- [23일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/33)
+
 
 </details>
 
