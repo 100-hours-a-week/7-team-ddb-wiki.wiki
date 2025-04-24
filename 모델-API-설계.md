@@ -18,7 +18,7 @@
 
 | Method | Endpoint            | 설명                     |
 |--------|---------------------|--------------------------|
-| POST   | `place/recommend`  | 사용자 쿼리를 기반으로 이용 시간, 추천 장소 리스트 반환 |
+| POST   | `place/recommend`  | 사용자 쿼리를 기반으로 추천 장소 리스트 반환 |
 
 ## 📥 요청 (Request) <a name="recommend-request"></a>
 
@@ -41,14 +41,11 @@
 #### ✅ 200 OK
 ```json
 {
-    "time": {"day": "금", "hour": 19},
-    "data": [
-        {"place_id": 21, "similarity_score": 0.92},
-        {"place_id": 36, "similarity_score": 0.86},
-        {"place_id": 16, "similarity_score": 0.87},
-        {"place_id": 41, "similarity_score": 0.93},
-        {"place_id": 12, "similarity_score": 0.91}
-    ]
+    {"place_id": 21, "similarity_score": 0.92},
+    {"place_id": 36, "similarity_score": 0.86},
+    {"place_id": 16, "similarity_score": 0.87},
+    {"place_id": 41, "similarity_score": 0.93},
+    {"place_id": 12, "similarity_score": 0.91}
 }
 ```
 
@@ -80,7 +77,7 @@ sequenceDiagram
     User->>Frontend: 자연어 쿼리 입력
     Frontend->>Backend: POST /place/recommend
     Backend->>AI_Server: 쿼리 전달
-    AI_Server-->>Backend: 시간, 추천 장소 리스트
+    AI_Server-->>Backend: 추천 장소 리스트
     Backend-->>Frontend: 필터링된 결과 전달
     Frontend-->>User: 추천 결과 표시
 ```
