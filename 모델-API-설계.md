@@ -41,7 +41,7 @@
 #### ✅ 200 OK
 ```json
 {
-    "data:[
+    "data": [
         {"place_id": 21, "similarity_score": 0.92},
         {"place_id": 36, "similarity_score": 0.86},
         {"place_id": 16, "similarity_score": 0.87},
