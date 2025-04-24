@@ -41,11 +41,13 @@
 #### ✅ 200 OK
 ```json
 {
-    {"place_id": 21, "similarity_score": 0.92},
-    {"place_id": 36, "similarity_score": 0.86},
-    {"place_id": 16, "similarity_score": 0.87},
-    {"place_id": 41, "similarity_score": 0.93},
-    {"place_id": 12, "similarity_score": 0.91}
+    "data:[
+        {"place_id": 21, "similarity_score": 0.92},
+        {"place_id": 36, "similarity_score": 0.86},
+        {"place_id": 16, "similarity_score": 0.87},
+        {"place_id": 41, "similarity_score": 0.93},
+        {"place_id": 12, "similarity_score": 0.91}
+    ]
 }
 ```
 
