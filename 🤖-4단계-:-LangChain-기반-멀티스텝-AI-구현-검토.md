@@ -7,7 +7,6 @@
 
 ```json
 {
-  "time": {"day": "수", "hour": 19},
   "data": [
     {"place_id": 21, "similarity_score": 0.92},
     ...
@@ -22,7 +21,7 @@ Agent가 이 Tool들을 자동으로 실행하도록 구성함.
 
 ```mermaid
 flowchart TD
-    A[사용자 입력] --> B[Tool 1: 키워드 및 이용 시간 추출]
+    A[사용자 입력] --> B[Tool 1: 키워드 추출]
     B --> C[Tool 2: 유사 키워드 검색]
     C --> D[Tool 3: 가중 평균 임베딩 생성]
     D --> E[Tool 4: 장소 벡터 DB 검색]
@@ -42,8 +41,7 @@ flowchart TD
 - **출력 스키마**:
 ```json
 {
-  "keywords": ["데이트", "감성", "야경"],
-  "time": "2025-04-23 19:00"
+  "keywords": ["데이트", "감성", "야경"]
 }
 ```
 
@@ -88,17 +86,12 @@ flowchart TD
 - **입력 스키마**:
 ```json
 {
-  "vector": [...],
-  "time": "2025-04-23 19:00"
+  "vector": [...]
 }
 ```
 - **출력 스키마 (최종 응답)**:
 ```json
 {
-  "time": {
-    "day": "수",
-    "hour": 19
-  },
   "data": [
     {"place_id": 21, "similarity_score": 0.92},
     {"place_id": 36, "similarity_score": 0.86},
@@ -165,7 +158,6 @@ class ExtractKeywordsInput(BaseModel):
 
 class ExtractKeywordsOutput(BaseModel):
     keywords: List[str]
-    time: str  # 형식: yyyy-mm-dd HH:MM
 
 
 # ✅ Tool 2: 키워드 → 유사 키워드 검색
@@ -194,14 +186,12 @@ class ComputeUserEmbeddingOutput(BaseModel):
 
 class RecommendPlacesInput(BaseModel):
     vector: List[float]
-    time: str  # 형식: yyyy-mm-dd HH:MM
 
 class RecommendedPlace(BaseModel):
     place_id: int
     similarity_score: float
 
 class RecommendPlacesOutput(BaseModel):
-    time: dict  # e.g., {"day": "금", "hour": 19}
     data: List[RecommendedPlace]
 ```
 
@@ -243,14 +233,13 @@ llm = GoogleGenerativeAI(
 # ✅ Tool 1: 키워드 및 시간 추출
 def extract_keywords_fn(input: ExtractKeywordsInput) -> ExtractKeywordsOutput:
     prompt = f"""
-    다음 사용자 입력에서 장소 추천을 위한 키워드와 이용 시간을 JSON 형식으로 추출하세요.
+    다음 사용자 입력에서 장소 추천을 위한 키워드를 JSON 형식으로 추출하세요.
 
     입력: "{input.user_input}"
 
     출력 예시:
     {{
-        "keywords": ["데이트", "감성", "야경"],
-        "time": "2025-04-23 19:00"
+        "keywords": ["데이트", "감성", "야경"]
     }}
     """
     response = llm(prompt)
@@ -297,12 +286,7 @@ def recommend_places_fn(input: RecommendPlacesInput) -> RecommendPlacesOutput:
         for j, i in enumerate(I[0])
     ]
 
-    from datetime import datetime
-    dt = datetime.strptime(input.time, "%Y-%m-%d %H:%M")
-    day_korean = ["월", "화", "수", "목", "금", "토", "일"][dt.weekday()]
-    hour = dt.hour
-
-    return RecommendPlacesOutput(time={"day": day_korean, "hour": hour}, data=recommended)
+    return RecommendPlacesOutput(data=recommended)
 ```
 
 </div>
@@ -343,7 +327,7 @@ llm = GoogleGenerativeAI(
 tools = [
     StructuredTool.from_function(
         name="extract_keywords",
-        description="사용자 입력에서 장소 추천에 필요한 키워드와 이용 시간을 추출합니다.",
+        description="사용자 입력에서 장소 추천에 필요한 키워드를 추출합니다.",
         func=extract_keywords_fn,
         args_schema=ExtractKeywordsInput,
         return_schema=ExtractKeywordsOutput
@@ -364,7 +348,7 @@ tools = [
     ),
     StructuredTool.from_function(
         name="recommend_places",
-        description="사용자 임베딩 벡터와 이용 시간을 기반으로 장소 벡터 DB에서 추천 결과를 반환합니다.",
+        description="사용자 임베딩 벡터를 기반으로 장소 벡터 DB에서 추천 결과를 반환합니다.",
         func=recommend_places_fn,
         args_schema=RecommendPlacesInput,
         return_schema=RecommendPlacesOutput
