@@ -151,7 +151,7 @@ from pydantic import BaseModel, Field
 from typing import List, Literal
 
 
-# ✅ Tool 1: 사용자 입력 → 키워드 및 시간 추출
+# ✅ Tool 1: 사용자 입력 → 키워드 추출
 
 class ExtractKeywordsInput(BaseModel):
     user_input: str
@@ -230,7 +230,7 @@ llm = GoogleGenerativeAI(
 )
 
 
-# ✅ Tool 1: 키워드 및 시간 추출
+# ✅ Tool 1: 키워드 추출
 def extract_keywords_fn(input: ExtractKeywordsInput) -> ExtractKeywordsOutput:
     prompt = f"""
     다음 사용자 입력에서 장소 추천을 위한 키워드를 JSON 형식으로 추출하세요.
@@ -378,7 +378,7 @@ from agent import agent_executor
 
 if __name__ == "__main__":
     # 📝 테스트용 사용자 입력
-    user_query = "내일 저녁에 분위기 좋은 데이트 장소 추천해줘"
+    user_query = "저녁에 분위기 좋은 데이트 장소 추천해줘"
 
     print("\n==============================")
     print("🔍 사용자 요청:", user_query)
