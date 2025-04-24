@@ -78,7 +78,6 @@ Tests (tests/) | 유닛/통합 테스트 | - 서비스 단위 유닛 테스트- 
 </code></pre>
 <p><strong>Response (Pydantic: <code>RecommendationOutput</code>)</strong></p>
 <pre><code class="language-json">{
-    &quot;time&quot;: {&quot;day&quot;: &quot;금&quot;, &quot;hour&quot;: 19},
     &quot;data&quot;: [
         {&quot;place_id&quot;: 21, &quot;similarity_score&quot;: 0.92},
         {&quot;place_id&quot;: 36, &quot;similarity_score&quot;: 0.86},
