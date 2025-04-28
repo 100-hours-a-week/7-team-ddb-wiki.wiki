@@ -1,11 +1,8 @@
 <h2>1. 개요 (Overview)</h2>
-<p>Docker 기반으로 서비스 기반에서 Kubernetes 기반의 클러스터 환경으로 전환하는데 필요한 Kubeadm 도입 및 클러스터 설계 방안을 다룬다. <br/>
-Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 환경을 마련하여 지속적으로 증가하는 서비스 요구사항을 효과적으로 관리한다.</p>
+<p>Docker 기반으로 서비스 기반에서 Kubernetes 기반의 클러스터 환경으로 전환하는데 필요한 Kubeadm 도입 및 클러스터 설계 방안을 다룬다. Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 환경을 마련하여 지속적으로 증가하는 서비스 요구사항을 효과적으로 관리한다.</p>
 <h2>2. 도입 배경 및 필요성</h2>
-<p>현재 컨테이너 기반으로 운영되고 있는 서비스의 트래픽이 증가하고 있다. 또한 서비스를 지원하기 위한 사이드카가 많아지면서 관리에 어려움을 겪고 있다. <br/>
-특히 무중단 배포 및 자동 복구 같은 고급 기능 구현이 어려워 Kubernetes 오케스트레이션 도구의 도입이 필요하다.</p>
-<p>Kubeadm을 선택한 이유는 Kuberenetes의 표준 구조를 유지하면서 클러스터 설정을 유연하게 구성하기 위함이다.<br/>
-또한 CI/CD, 모니터링, 보안 설정 등 요구하는 세부적인 통제와 효율적 관리가 가능하다.</p>
+<p>현재 컨테이너 기반으로 운영되고 있는 서비스의 트래픽이 증가하고 있다. 또한 서비스를 지원하기 위한 사이드카가 많아지면서 관리에 어려움을 겪고 있다. 특히 무중단 배포 및 자동 복구 같은 고급 기능 구현이 어려워 Kubernetes 오케스트레이션 도구의 도입이 필요하다.</p>
+<p>Kubeadm을 선택한 이유는 Kuberenetes의 표준 구조를 유지하면서 클러스터 설정을 유연하게 구성하기 위함이다. 또한 CI/CD, 모니터링, 보안 설정 등 요구하는 세부적인 통제와 효율적 관리가 가능하다.</p>
 <h2>3. 목표 &amp; 적용 범위</h2>
 <h3>목표</h3>
 <ul>
@@ -32,9 +29,12 @@ Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 �
 <li>GitOps Repository를 Observe하고 있던 Argo CD가 변경사항을 가져온다.</li>
 <li>Argo CD는 변경된 사항을 반영하여 kubernetes에 Sync한다.</li>
 </ol>
-<h3><strong>Kubeadm 클러스터 구성</strong></h3>
+<h3>노드 및 파드 구성도</h3>
+<p><img src="https://github.com/user-attachments/assets/dea2f96a-bf0b-43af-af42-4fcb576c057f" width="70%" height="70%" /></p>
+<h3><strong>Kubadm 클러스터 구성</strong></h3>
 <p><strong>네트워크</strong></p>
-<p>클러스터의 네트워크 구성에는 CNI 플러그인으로 <strong>Calico</strong>를 사용한다. <code>kubeadm</code>으로 클러스터를 초기화한 뒤, 공식에서 제공하는 Calico 매니페스트를 적용하여 CNI를 구성한다. Calico는 L3 라우팅 기반의 네트워크를 제공하며, 오버레이 네트워크 방식에 비해 성능적인 이점을 갖고 있다. 또한 Kubernetes의 NetworkPolicy를 기본적으로 지원해 보안 제어가 가능하고, 필요 시 더 정교한 정책도 적용할 수 있어 유연성이 뛰어나다. 또한 다른 CNI와 비교하여 아래와 같은 이유로 Calico를 사용한다.</p>
+<p>클러스터의 네트워크 구성에는 CNI 플러그인으로 <strong>Calico</strong>를 사용한다. <code>kubeadm</code>으로 클러스터를 초기화한 뒤, 공식에서 제공하는 Calico 매니페스트를 적용하여 CNI를 구성한다. Kubernetes의 NetworkPolicy를 기본적으로 지원해 보안 제어가 가능하고, 필요 시 더 정교한 정책도 적용할 수 있어 유연성이 뛰어나다.</p>
+<p><strong>다른 도구와의 비교</strong></p>
 <ul>
 <li>Flannel vs Calico
 <ul>
@@ -62,8 +62,8 @@ Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 �
 </li>
 </ul>
 <p><strong>모니터링</strong></p>
-<p>Prometheus를 메트릭 수집과 알림 시스템으로 채택했다. 채택한 가장 큰 이유는 자가-호스팅 환경에서도 손쉽게 설치하고 유지할 수 있다는 점이다. <code>kube-prometheus-stack</code> Helm 차트를 한 번 배포하면 설치·업데이트가 모두 GitOps 파이프라인에 자연스럽게 녹아들고, 이후 버전 관리까지 코드로 일관되게 처리된다. 게다가 Prometheus는 Service Discovery 기능과 node-exporter, kube-state-metrics, Calico, Nginx-Ingress 등 Exporter 연동 기능을 갖추고 있어, Pod IP가 바뀌어도 메트릭 수집이 자동으로 따라붙는다. Alertmanager가 기본 내장돼 있어 규칙만 정의하면 즉시 Discord Webhook으로 경보를 보낼 수 있으므로 외부 알림 SaaS에 추가 비용을 지불할 필요도 없다. 필요에 따라 Thanos나 Mimir를 붙여 S3에 장기 보존을 구성하거나 멀티클러스터 메트릭을 집계할 수 있고, Grafana Pyroscope·Tempo 등을 연동해 APM과 분산 트레이싱 영역까지 확장할 수 있다는 점도 장기적인 운영 관점에서 큰 장점이다.</p>
-<p>시각화 층에는 Grafana를 선택했다. Grafana는 Prometheus가 수집한 메트릭뿐 아니라 Loki의 로그 트레이스, CloudWatch 등 데이터 소스를 한 대시보드에서 자유롭게 조합할 수 있어 풀스택 관찰을 단일 화면에 집약할 수 있다. 대시보드 정의를 JSON 파일로 내보내 Git 리포지터리에 커밋하면 Argo CD가 자동으로 동기화해 주기 때문에, 대시보드 자체도 쿠버네티스 리소스처럼 형상 관리·롤백이 가능하다. 또한 SLA 지표, 배포 이벤트 주석, 시간 범위나 네임스페이스 필터 같은 기능을 패널 변수만으로 손쉽게 추가할 수 있어, 운영자가 원하는 뷰를 클릭 몇 번으로 빠르게 구성할 수 있다.</p>
+<p>Prometheus를 메트릭 수집과 알림 시스템으로 채택했다. 채택한 가장 큰 이유는 자가-호스팅 환경에서도 손쉽게 설치하고 유지할 수 있다는 점이다. Helm 차트를 한 번 배포하면 설치·업데이트가 모두 GitOps 파이프라인에 자연스럽게 녹아들고, 이후 버전 관리까지 코드로 일관되게 처리된다. 게다가 Prometheus는 Service Discovery 기능과 Exporter 연동 기능을 갖추고 있어, Pod IP가 바뀌어도 메트릭 수집이 자동으로 따라붙는다. Alertmanager가 기본 내장돼 있어 규칙만 정의하면 즉시 Discord Webhook으로 경보를 보낼 수 있다.</p>
+<p>시각화 층에는 Grafana를 선택했다. Grafana는 Prometheus가 수집한 메트릭뿐 아니라 Loki의 로그 트레이스, CloudWatch 등 데이터 소스를 한 대시보드에서 자유롭게 조합할 수 있어 풀스택 관찰을 단일 화면에 집약할 수 있다. 대시보드 정의를 JSON 파일로 내보내 Git 리포지터리에 커밋하면 Argo CD가 자동으로 동기화해 주기 때문에, 대시보드 자체도 쿠버네티스 리소스처럼 형상 관리·롤백이 가능하다. 또한 SLA 지표, 배포 이벤트 주석, 시간 범위나 네임스페이스 필터 같은 기능을 패널 변수만으로 손쉽게 추가할 수 있다.</p>
 <p><strong>다른 도구와의 비교</strong></p>
 <p>Google Cloud Monitoring (Ops Agent) vs Prometheus</p>
 <ul>
@@ -85,8 +85,15 @@ Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 �
 <li>Kibana : Elasticsearch 로그 탐색·SIEM 분석에 강하지만 메트릭·트레이스 합성은 유료 X-Pack에 의존한다.</li>
 <li>Grafana : Loki 플러그인으로 로그·트레이스를 같은 패널에 얹고, 패널 조건을 Discord으로 직접 알림 보낼 수 있다.</li>
 </ul>
+<p><strong>부가 도구</strong></p>
+<ul>
+<li>cAdvisor : 컨테이너/Pod 단위의 CPU·메모리·디스크·네트워크 실사용량을 실시간으로 수집해 <code>/metrics/cadvisor</code> 엔드포인트로 노출한다. <code>kubelet</code>에 기본 내장돼 별도 데몬을 설치할 필요가 없고, <code>kube-prometheus-stack</code>이 배포하는 <code>kubelet</code> ServiceMonitor가 자동으로 스크랩한다.</li>
+<li>Promtail : Loki 계열의 공식 로그 수집 에이전트. DaemonSet 배포로 노드 로컬 로그 파일과 컨테이너 <code>stdout</code>을 실시간 tail하며, Prometheus와 동일한 <code>scrape_configs</code>/서비스 디스커버리 문법을 사용해 Pod 라벨을 그대로 로그 라벨로 승계한다.</li>
+<li>Node Exporter : 리눅스 노드(OS) 레벨의 CPU, 메모리, 파일시스템, 네트워크, 커널 pressure stall(PSI) 등 하드웨어·커널 지표를 수집한다. 역시 DaemonSet 하나면 모든 워커 노드가 커버된다.</li>
+<li>kube-state-metrics (KSM) : Kubernetes API Server를 Subscribe 해 Deployment·Pod·HPA·PVC 등 오브젝트의 스펙과 상태를 메트릭으로 변환한다.</li>
+</ul>
 <p><strong>CI/CD - GitOps</strong></p>
-<p>Jenkins를 CI 도구로 선택했다. 선택한 이유는 유연성과 확장성 때문이다. GitHub Webhook이 커밋을 감지하면 Jenkins가 즉시 빌드를 실행하고, 결과물인 컨테이너 이미지를 Docker Registry(GAR 등)에 푸시한다. 플러그인을 통해 다양한 SCM과 손쉽게 통합할 수 있어 복잡한 빌드·배포 파이프라인을 구성하기 용이하며, 컨테이너 기반 환경에서도 안정적으로 동작해 팀 규모나 요구 사항이 커져도 무리 없이 확장할 수 있다.</p>
+<p>Jenkins를 CI 도구로 선택했다. 선택한 이유는 유연성과 확장성 때문이다. GitHub Webhook이 커밋을 감지하면 Jenkins가 즉시 빌드를 실행하고, 결과물인 컨테이너 이미지를 Docker Registry(GAR 등)에 푸시한다. 플러그인을 통해 다양한 SCM과 손쉽게 통합할 수 있어 복잡한 빌드·배포 파이프라인을 구성하기 용이하다.</p>
 <p>Argo CD는 Kubernetes 환경에서 GitOps를 구현하기 위해 도입되었다. 애플리케이션과 인프라 정의를 Git 저장소에 선언적으로 관리한 뒤, Argo CD가 레포지토리를 지속적으로 모니터링해 변경 내용을 클러스터 상태에 자동으로 반영한다. 덕분에 배포 이력과 현재 상태를 모두 Git으로 추적할 수 있어 감사·검토가 쉬워지고, 문제가 발생하면 원하는 시점의 커밋으로 손쉽게 롤백할 수 있다. Git을 원본 진실 저장소로 삼아 변경 과정을 투명하게 기록하고, 배포 자동화까지 아우르는 점이 Argo CD를 선택한 핵심 이유다.</p>
 <p><strong>다른 도구와의 비교</strong></p>
 <p>Jenkins vs GitHub Actions</p>
@@ -137,3 +144,4 @@ Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 �
 <li>서비스 규모 확대에 따른 노드 추가 및 클러스터 확장 전략 수립</li>
 <li>주기적인 재평가를 통한 클러스터 운영 최적화 및 성능 개선을 지속적으로 수행할 예정이다.</li>
 </ul>
+<!-- notionvc: 9f6bb4a2-b791-4f77-8a6c-5d86e13ec441 -->
