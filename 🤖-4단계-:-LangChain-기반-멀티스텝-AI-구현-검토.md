@@ -106,7 +106,7 @@ flowchart TD
 |------|------------------|------|
 |LLM | Gemini (via GoogleGenerativeAI) | 사용자 입력 이해 및 키워드 추출|
 |Embedding | KR-SBERT | 키워드 및 장소 벡터화|
-|Vector DB | FAISS | 유사 키워드 및 장소 검색|
+|Vector DB | Chroma | 유사 키워드 및 장소 검색|
 |LangChain 구성 | Agent + StructuredTool + Pydantic | Tool 기반 체인 자동 실행|
 
 ## ✅ Agent 구성 방식
@@ -225,7 +225,7 @@ embedding_model = HuggingFaceEmbeddings(model_name="snunlp/KR-SBERT-V40K-klueNLI
 
 # 🔧 Gemini LLM (예시)
 llm = GoogleGenerativeAI(
-    model="models/gemini-pro",
+    model="models/gemini-2.0-flash-lite",
     google_api_key="YOUR_GEMINI_API_KEY"
 )
 
