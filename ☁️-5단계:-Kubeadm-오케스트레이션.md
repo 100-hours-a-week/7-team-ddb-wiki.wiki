@@ -1,7 +1,3 @@
-# 5단계 V2
-
-[](https://www.notion.so/1e3bdc2d689480b8b703efffe1d3e01d?pvs=21)
-
 ## 1. 개요 (Overview)
 
 Docker 기반으로 서비스 기반에서 Kubernetes 기반의 클러스터 환경으로 전환하는데 필요한 Kubeadm 도입 및 클러스터 설계 방안을 다룬다. Kubeadm을 활용한 확장성, 고가용성 및 안정적인 서비스 운영 환경을 마련하여 지속적으로 증가하는 서비스 요구사항을 효과적으로 관리한다.
@@ -184,19 +180,13 @@ sudo kubeadm init \
 | --- | --- | --- |
 | **애플리케이션 상태 저장** | `PersistentVolumeClaim` + Longhorn | - `default` StorageClass로 Longhorn 사용
 - Crash-Consistent 스냅샷 지원
-- `RWO`, `RWX`(프로비저닝 지원
+- `RWO`, `RWX`(프로비저닝 지원)
 - DB 및 상태 기반 파드에 명시적 PVC 연결 |
 | **로그 수집 (Promtail)** | `hostPath` 또는 `emptyDir` | - 로그는 Loki로 전송 |
 | **백업 및 복구** | Velero + S3 연동 | - S3 모드 기반 외부 백업
 - `daily` 주기의 자동 스케줄 백업 수행
 - 백업 보존 기간은 30일로 설정 |
-| 모니터링 지표 보관 | 없음 (cAdvisor 메모리 기반) | cAdvisor는 실시간 수집만 수행하며, 장기 보관은 Prometheus와 연계할 경우에만 필요합니다. |
-
-| 모니터링 지표 보관 | 없음 (cAdvisor 메모리 기반) | cAdvisor는 실시간 수집만 수행하며, 장기 보관은 Prometheus와 연계할 경우에만 필요합니다. |
-| --- | --- | --- |
-| 사용 목적 | 리소스 타입 | 설명 |
-| 로그 수집 (Promtail) | `hostPath` 또는 `emptyDir` | 각 노드의 `/var/log/containers`를 마운트하여 로그를 수집합니다. Promtail은 로그 수집 후 원격 로그 서버(Loki 등)로 전송합니다. |
-| 애플리케이션 상태 저장 (선택적) | `PersistentVolumeClaim` | 상태 기반 애플리케이션인 경우 PVC를 사용하여 상태를 유지하며, 필요 시 NFS 또는 HostPath 볼륨을 활용합니다. |
+| **모니터링 지표 보관** | 없음 (cAdvisor 메모리 기반) | cAdvisor는 실시간 수집만 수행하며, 장기 보관은 Prometheus와 연계할 경우에만 필요합니다. |
 
 **로깅 전략**
 
@@ -300,7 +290,7 @@ spec:
 ② 문제 노드 Drain → 조사 후 복구/교체 |
 | **etcd Quorum 손실** | `etcd` 알람 + API 5xx | ① Velero `etcd-snapshot` 복원
 ② `kubeadm restore` → 컨트롤 플레인 재가동 |
-| **컨트롤 플레인 전체 손실** | API Endpoint Down | ① 새 마스터 VM 배포<br/>
+| **컨트롤 플레인 전체 손실** | API Endpoint Down | ① 새 마스터 VM 배포
 백업된 etcd + `static-pod` 매니페스트 복원<
 ③ `kubectl apply -k backup/cluster-state` |
 
@@ -349,7 +339,7 @@ Error Rate < 0.1 %를 유지하고 HPA 스케일-업 < 3 분, 스케일-다운 <
 
 | 유형 | 목적 | 부하곡선 | 기간 | 통과 기준 |
 | --- | --- | --- | --- | --- |
-| **Smoke** | 파이프라인 정상 확인 | 10 RPS 고정 | 5 분 | 모든 엔드포인트 2xx |
+| **Smoke** | 파이프라인 정상 확인 | 10 RPS 고정 | 5 분 | 모든 엔드포인트가 2xx 응답 |
 | **Daily Peak Replay** | 점심·저녁 실제 패턴 재현 | `11:30,10`
 `11:31,20`
 `11:32,40
@@ -379,7 +369,7 @@ GC Pause(µs) | jvm_exporter 메트릭 |
 
 1. 스케줄링
     
-    *주 ?회* (??? KST) Smoke + Daily-Peak 테스트를 nGrinder Scheduler로 자동 실행한다.
+    부하 테스트 일정에 맞추어 실행한다.
     
     Load → Stress를 수동 트리거하고, 스프린트당 1회 Soak 24h 를 수행한다.
     
@@ -406,7 +396,7 @@ GC Pause(µs) | jvm_exporter 메트릭 |
     기준 초과 항목은 `perf-label` JIRA 티켓을 발행하여 원인 분석 후 재테스트를 거치기 전까지 배포를 보류한다.
     
 
-### 비용
+### 비용 (15시간 기준)
 
 **환경별 총 비용**
 
@@ -426,15 +416,15 @@ GC Pause(µs) | jvm_exporter 메트릭 |
 | dev | alb | Networking (L7 LB) | 28.22 |
 | dev | bucket | Cloud Storage | 0.54 |
 | dev | cdn | Cloud CDN | 3.65 |
-| dev | db | Cloud SQL(db-standard-1,HA) | 17.95 |
+| dev | db | Cloud SQL(db-g1-small) | 17.95 |
 | dev | instance(2) | Compute Engine(N1-Standard-1) | 56.65 |
 | dev | redis | Cloud Memorystore (Shared-Core Nano) | 18.77 |
 | prod | alb | Networking (L7 LB) | 28.22 |
 | prod | bucket | Cloud Storage | 0.54 |
 | prod | cdn | Cloud CDN | 3.65 |
-| prod | db | Cloud SQL(db-g1-small) | 65.60 |
+| prod | db | Cloud SQL(db-standard-1,HA) | 65.60 |
 | prod | instance(3) | Compute Engine(N1-Standard-1) | 84.45 |
-| prod | Redis | Cloud Memorystore (Shared-Core Nano) | 18.77 |
+| prod | redis | Cloud Memorystore (Shared-Core Nano) | 18.77 |
 
 ## 5. 한계 및 리스크
 
