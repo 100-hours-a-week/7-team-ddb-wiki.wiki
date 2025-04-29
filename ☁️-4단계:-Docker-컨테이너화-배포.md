@@ -71,12 +71,52 @@ GCP 네이티브 서비스로 제공되며 컨테이너화 대상이 아니다.
 
 ### 4.4 리소스 자원 할당
 
-| 역할            | 주요 서비스                             | 호스트 사양 (vCPU / RAM) | 컨테이너 자원 제한 (CPU / 메모리)                                         | 비고                         |
-|-----------------|------------------------------------------|----------------------------|---------------------------------------------------------------------------|------------------------------|
-| **BE**          | Spring Boot, node-exporter, cAdvisor     | 1 vCPU / 3.75 GiB          | - Spring Boot: `0.6 / 2g`<br>- node-exporter: `0.05 / 128m`<br>- cAdvisor: `0.15 / 512m` | 총 `0.8 / 3g`               |
-| **AI**          | 모델, FastAPI, node-exporter, cAdvisor   | 사양 미정                  | 추후 정의 필요                                                            |                              |
-| **FE**          | Next.js                                  | 1 vCPU / 3.75 GiB          | - Next.js: `0.8 / 3g`                                                     | 시스템 여유 `0.2 / 0.75GiB` 확보 |
-| **Monitoring**  | Prometheus + Grafana + Loki              | 1 vCPU / 3.75 GiB          | - Prometheus: `0.4 / 1.2g`<br>- Grafana: `0.2 / 512m`<br>- Loki: `0.2 / 1.2g` | 총 `0.8 / 3g`               |
+| 대상 | 호스트 사양 | 컨테이너 | CPU 제한 | 메모리 제한 | 비고 |
+| --- | --- | --- | --- | --- | --- |
+| **BE (Spring Boot)** | 1 CPU, 3.75 GiB | spring boot | 0.6 CPU | 1.5 GiB | 최소 JVM GC/Heap 확보 |
+|  |  | node-exporter | 0.05 CPU | 128 MiB | 기본 OS 메트릭 수집 |
+|  |  | promtail | 0.15 CPU | 384 MiB | 애플리케이션 로그 수집 최적화 |
+| **FE (Next.js)** | 1 CPU, 3.75 GiB | next.js | 0.7 CPU | 2 GiB | 빌드된 정적 파일 서비스 기준 |
+|  |  | node-exporter | 0.1 CPU | 128 MiB | 기본 OS 메트릭 수집 |
+| **AI (모델 + FastAPI)** | 사양 미정 | - | - | - | - |
+| **Monitoring**  | 1 CPU, 3.75 GiB | prometheus | 0.4 CPU | 1.2 GiB | 15초 주기 수집 기준 |
+|  |  | grafana | 0.2 CPU | 256 MiB | 알림/대시보드 렌더링 |
+|  |  | loki | 0.2 CPU | 1.0 GiB | 중소규모 로그 처리 |
+
+### 4.5 무중단 배포 전략
+
+- **무중단 배포 전략 선정 배경**
+    
+    현재는 MVP 출시 이후 약 4주간의 초기 운영 기간을 거친 상태로, 사용자 피드백과 데이터 수집을 통해 서비스를 점진적으로 개선하고 있는 단계이다. 아직 대규모 트래픽이나 폭발적인 사용자 증가는 발생하지 않았기 때문에, 대규모 트래픽을 고려한 Canary 또는 이중 인프라를 요구하는 blue-Green은 과도한 전략으로 판단된다. 롤링 업데이트는 적은 리소스로도 안정적인 배포를 보장할 수 있어, 서비스 초기 단계에 가장 현실적인 선택이다.
+    
+    블루-그린 배포는 동일한 환경을 2개 운영해야 하므로 비용 부담이 크다. 롤링 업데이트는 기존 인스턴스를 순차적으로 교체하므로, 별도 리소스 증설 없이도 동작 가능하여 운영 비용을 최소화할 수 있다.
+    
+    롤링 업데이트는 현재 구조에서도 쉽게 구현되며, 이후 쿠버네티스 도입 시에도 Deployment의 기본 전략으로 자연스럽게 이전 가능하다.
+    
+    이에 따라, 롤링 업데이트는 적은 리소스로 안정성과 무중단 배포를 모두 확보할 수 있어, 현재 서비스 성장 단계에 가장 현실적이고 효율적인 선택으로 판단된다. 
+    
+- **롤링 업데이트 방식에 따른 무중단 배포 구성 방법**
+    
+    Google Cloud Platform(GCP)의 Managed Instance Group(MIG) 기능을 활용하여 롤링 업데이트를 구성하였다. 주요 설정값은 다음과 같다.
+    
+    | 설정 항목 | 값 | 설명 |
+    | --- | --- | --- |
+    | `max-surge` | 1 | 교체 과정 중 동시에 늘어날 수 있는 최대 인스턴스 수 |
+    | `max-unavailable` | 1 | 교체 과정 중 동시에 중단될 수 있는 최대 인스턴스 수 |
+    | `min-ready` | 30초 | 새 인스턴스가 정상 상태로 확인되어야 하는 최소 대기 시간 |
+    
+    이를 통해 인스턴스를 하나씩 교체하며 무중단으로 배포할 수 있도록 하였으며, 각 인스턴스는 최소 30초 동안 정상 응답을 유지해야 다음 교체가 진행된다.
+    
+- **배포 절차**
+    
+    
+    | 단계 | 작업 | 내용 |
+    | --- | --- | --- |
+    | 1 | 현재 사용 중인 인스턴스 템플릿 이름 저장  | `gcloud compute instance-groups managed describe` 명령을 통해 MIG에서 사용 중인 템플릿 이름을 `OLD_TMPL` 변수에 저장 |
+    | 2 | 새 Docker 이미지 빌드 및 푸시  | 새 코드로 이미지를 빌드하고 `<서비스명>:<빌드번호>` 형식의 태그로 GAR에 푸시 |
+    | 3 | Discord 승인 요청  | Jenkins가 Discord 웹훅으로 배포 승인 메시지를 전송하고, 사람이 수동으로 승인 |
+    | 4 | 새 스타트업 스크립트 작성 및 새 인스턴스 템플릿 생성  | 새 이미지로 컨테이너를 실행하는 startup-script를 생성하고, 이를 포함한 새로운 인스턴스 템플릿 생성 |
+    | 5 | 롤링 업데이트 실행  | MIG에 새 템플릿을 적용하여 롤링 업데이트를 수행 (`max-surge=1`, `max-unavailable=1`) |
 
 ## 5. 모니터링 전략
 
@@ -107,21 +147,46 @@ Datadog은 사용성과 기능 면에서 탁월하지만, 비용과 벤더 종�
 
 따라서 Prometheus + Grafana를 모니터링 도구로 선정하였다. 
 
-### 5.2 메트릭 수집 구조
+### 5.2 메트릭 수집
 
-- Prometheus Server는 Docker 기반 VM 내 컨테이너로 배포되며, 서비스 디스커버리 없이 정적 설정으로 구성된다. 이후 Kubernetes 도입 시 `kube-prometheus-stack`으로 자동 디스커버리를 확장한다.
-- `node-exporter`는 VM 단위의 호스트 자원(CPU, Memory, Disk, IO)을 수집하고, `cAdvisor`는 각 컨테이너의 자원 사용량을 수집하여 VM+컨테이너 단위 모니터링을 구성한다.
-- BE(Spring Boot)는 `Micrometer + Prometheus Registry` 설정을 통해 `/actuator/prometheus` 엔드포인트에서 JVM 메트릭(Heap, GC, Thread, HTTP 요청 등)을 노출한다.
-- AI(FastAPI 서버)는 `prometheus_client`를 통해 `/metrics` 엔드포인트에 LLM 호출 지연 시간, 요청 수, 오류율 등의 애플리케이션 지표를 노출한다.
-- Prometheus는 15초 간격으로 메트릭을 수집하며, 기본적으로 최대 15일 보관 후 순환 저장된다. 향후 장기 보존이 필요하면 remote-write를 사용하여 Thanos, Cortex 또는 Cloud Managed Prometheus로 전송할 수 있도록 확장 가능하다.
-- 고가용성을 고려해 Prometheus 이중화 구성을 도입할 수 있으며, Grafana는 두 Prometheus 인스턴스를 라운드로빈 방식으로 참조하여 조회 부하를 분산한다.
+Prometheus Server는 Docker 기반 VM 내 컨테이너로 배포되며, 서비스 디스커버리 없이 정적 설정으로 구성된다. 이후 Kubernetes 도입 시 `kube-prometheus-stack`으로 자동 디스커버리를 확장한다.
 
-### 5.3 로그 수집 및 처리 방식
+**메트릭 수집 및 처리**
 
-- 컨테이너의 stdout/stderr 로그는 VM 내에서 `promtail`이 수집하며, `/var/log/ddb-backend/*.log`, `/var/log/ddb-ai/*.log` 등 지정된 경로의 파일 로그를 함께 수집할 수 있도록 구성한다.
-- 로그 포맷은 JSON 구조화 로그를 권장하며, `trace_id`, `span_id`, `user_id`, `model_id` 등을 필드로 포함하여, 메트릭과 로그를 연계 분석할 수 있도록 설계한다.
-- 로그 양이 많아지는 경우, promtail 대신 Fluent Bit을 sidecar로 구성하거나, 로그 전용 VM에 Fluentd + Loki 구성으로 확장 가능하다.
-- 장기 보존 또는 분석이 필요한 로그는 Fluent Bit → Elasticsearch 또는 Loki → S3 + Athena, BigQuery 등 외부 스토리지로 라우팅할 수 있다.
+| 항목 | 내용 |
+| --- | --- |
+| **수집 대상** | VM(be, ai, fe)의 CPU, 메모리, 디스크, 네트워크 리소스 및 애플리케이션 메트릭 (JVM, FastAPI, Next.js) |
+| **수집 도구** | `node_exporter` (호스트 자원 수집), BE(Micrometer + Prometheus Registry), AI(prometheus_client), FE(prom-client) |
+| **수집 방식** | Prometheus가 15초 간격으로 pull 수집 (static_configs 사용) |
+| **메트릭 노출** | BE: `/actuator/prometheus`, AI: `/metrics` 엔드포인트, FE: `/metrics` 엔드포인트 |
+
+**메트릭 보관 방식**
+
+| 항목 | 내용 |
+| --- | --- |
+| **보존 기간** | 기본 15일, 필요 시 30일 확장 가능 |
+| **보관 위치** | Prometheus 서버 로컬 디스크 (`/prometheus`) 또는 외부 디스크 마운트 |
+| **장기 보관 확장** | remote-write 설정으로 Thanos, Cortex, Cloud Managed Prometheus로 전송 가능 |
+| **백업 정책** | Prometheus TSDB 디렉토리 snapshot 백업 (선택사항) |
+
+### 5.3 로그 수집
+
+**로그 수집 및 처리**
+
+| 항목 | 내용 |
+| --- | --- |
+| **수집 대상** | Docker 컨테이너 stdout/stderr 로그, VM 내 파일 로그(`/var/log/ddb-backend/*.log`, `/var/log/ddb-ai/*.log`) |
+| **수집 도구** | `promtail` (→ Loki 전송) |
+| **수집 방식** | promtail이 inotify 실시간 감지 및 10~30초 주기 재스캔으로 로그 수집 |
+| **로그 포맷** | JSON 구조화 로그  |
+
+**로그 보관 방식**
+
+| 항목 | 내용 |
+| --- | --- |
+| **보존 기간** | 기본 7~14일 (디스크 공간에 따라 조정) |
+| **보관 위치** | Loki 서버 로컬 디스크(`/loki`) 또는 GCS compatible storage로 연동 가능 |
+| **로그 회전** | promtail 레벨 logrotate 가능, Loki retention 설정 가능 |
 
 ### 5.4 시각화 및 알림
 
@@ -129,10 +194,12 @@ Datadog은 사용성과 기능 면에서 탁월하지만, 비용과 벤더 종�
 - 대시보드는 다음 주요 항목을 포함한다:
     - BE: JVM 메모리/GC, HTTP 요청 수 및 상태코드 분포, DB 연결 수 등
     - AI: 모델 응답 지연(p95/p99), 호출 횟수, 오류 비율, 사용자별 요청 등
-- Grafana v10의 Unified Alert 시스템을 사용하여 다음과 같은 조건의 알림을 설정한다:
-    - **p95 응답 지연 > 500ms 5분 지속** 시 Critical
-    - **HTTP 5xx 비율 > 2% 10분 지속** 시 Warning
-    - **JVM Heap 사용률 > 85% 10분 이상** 시 Info
+    - FE: 응답 지연 시간(p95/p99), 오류 비율, 메모리 사용량 등
+- Grafana 다음과 같은 조건의 알림(예시)을 설정한다:
+    - p95 응답 지연 > 500ms 5분 지속 시 Critical
+    - HTTP 5xx 비율 > 2% 10분 지속 시 Warning
+    - JVM Heap 사용률 > 85% 10분 이상 시 Info
+    - FE 서버 메모리 사용률 > 80% 10분 이상 시 Warning
 - 알림 채널은 Discord Webhook, Grafana OnCall 로 구성하며, 당직 로테이터 및 SLO/Error Budget 초과에 대한 자동 경고 기능을 병행 운영한다.
 - 대시보드 내 Error Budget 패널을 통해 운영 SLO의 실시간 상태를 가시화하고, 초과 소모 발생 시 실시간 경고로 운영 리스크를 최소화한다.
 
@@ -145,8 +212,6 @@ Datadog은 사용성과 기능 면에서 탁월하지만, 비용과 벤더 종�
 
 <img width="727" alt="스크린샷_2025-04-24_14 40 54" src="https://github.com/user-attachments/assets/5193f8b7-1079-425a-80bc-736ae64b8a5b" />
 
-
-**개발 환경과 운영 환경 비교 (추가 필요)**
 
 > CI/CD 파이프라인
 > 
@@ -168,7 +233,16 @@ Datadog은 사용성과 기능 면에서 탁월하지만, 비용과 벤더 종�
 | 9 | 실패 시 롤백 처리 | 이전 템플릿으로 재배포 | 새 템플릿 불안정하면 자동 복구 |
 | 10 | 배포 결과 Discord 알림 | `discordSend (post block)` | 성공/실패 결과 전송 |
 
-### 6.3 Docker 관련 예시
+### 6.3 데이터 저장 및 영속성 전략
+
+| 서비스 | 데이터 저장 방식 |
+| --- | --- |
+| **Cloud SQL** | GCP Cloud SQL Managed Storage 사용. VM과 무관하게 고가용성 및 자동 백업으로 데이터 보존 |
+| **Prometheus** | `/mnt/prometheus:/prometheus`로 GCP Persistent Disk를 별도 생성 후 마운트하여 메트릭 데이터 저장.  |
+| **Loki** | `/mnt/loki:/loki`로 GCP Persistent Disk를 별도 생성 후 마운트하여 로그 데이터 저장.  |
+| 애플리케이션 로그 | stdout/stderr, VM 디스크(`/var/log/*.log`) |
+
+### 6.4 Docker 관련 예시
 
 **BE**
 
@@ -259,7 +333,7 @@ volumes:
   grafana_data: 
 ```
 
-### 6.4 Docker 기술 요약
+### 6.5 Docker 기술 요약
 
 | 항목 | 컨테이너 | 베이스 이미지 | 컨테이너 수 |  | 역할 |
 | --- | --- | --- | --- | --- | --- |
@@ -269,7 +343,7 @@ volumes:
 | Prometheus | prometheus | prom/prometheus:latest | 1개 | 9090 | 메트릭 수집 서버 |
 | Grafana | grafana | grafana/grafana:latest | 1개 | 3000 | 메트릭 시각화 및 대시보드 |
 
-### 6.5 Jenkins 스크립트 명세
+### 6.6 Jenkins 스크립트 명세
 
 **BE**
 
@@ -755,7 +829,115 @@ EOF
 
 ```
 
-## 7. 정량적 비교
+## 7. 운영 안정성 확보 전략
+
+### 7.1 OpenVPN + NAT
+
+현재 비용 절감을 위해 Cloud NAT 대신, OpenVPN + NAT 기능을 수행하는 단일 VM 인스턴스를 구성하여 Private Subnet의 외부 통신 및 운영 접속을 담당하고 있다. 하지만 해당 인스턴스가 다운되면 다음과 같은 단일 장애 지점(SPOF) 문제가 발생한다. 이에 따라, 해당 인스턴스의 자동 복구 전략이 필요하다.
+
+- **이중화 구성과 셀프힐링 구성의 비교**
+    
+    
+    | 항목 | 이중화 구성 | 셀프힐링 구성 |
+    | --- | --- | --- |
+    | 구성 방식 | OpenVPN+NAT 인스턴스를 2개 이상 생성하여 AZ 분산 및 트래픽 이중화 | 1개의 OpenVPN+NAT 인스턴스를 MIG에 넣고, 헬스체크 실패 시 자동 복구 |
+    | 장애 발생 시 처리 | 트래픽을 다른 인스턴스로 수동/자동 전환 (라우팅 필요) | 죽은 인스턴스를 자동 삭제하고 동일 템플릿으로 새로 생성 |
+    | 구성 복잡도 | 높음 (라우팅 테이블 관리, 고정 IP 관리 필요) | 낮음 (1개 인스턴스, 단순 템플릿 관리) |
+    | 비용 | 높음 (2개 이상 인스턴스 + 관리 비용) | 낮음 (1개 인스턴스만 운영) |
+    | 적용 추천 시점 | 대규모 트래픽 또는 중요 네트워크 게이트웨이 환경 | 소규모 서비스, 운영 편의성을 우선할 경우 |
+    
+    현재 서비스는 비용 효율이 중요하고 트래픽이 많지 않으므로 복잡한 이중화 구성보다 인스턴스가 죽었을 때 자동으로 다시 살아나는 셀프힐링 방식이 현실적이고 효율적이다. 
+    
+- **셀프힐링 구성의 동작 방식**
+    
+    셀프힐링 구성은 GCP의 Managed Instance Group(MIG) 기능을 활용하여, OpenVPN + NAT 역할을 수행하는 단일 인스턴스의 상태를 지속적으로 감시하고, 문제가 발생했을 경우 자동으로 복구하는 구조를 의미한다.
+    
+    구체적으로는, 다음과 같은 방식으로 동작한다:
+    
+    1. 헬스체크 기반 상태 감시
+        
+        MIG는 SSH(TCP 22번 포트)와 같은 헬스체크 기준을 통해 해당 인스턴스의 상태를 주기적으로 점검한다. 헬스체크를 통과하지 못하는 상태가 일정 시간 이상 지속될 경우, 인스턴스가 비정상으로 판단된다.
+        
+    2. 비정상 인스턴스 자동 종료 및 재생성
+        
+        비정상으로 판단된 인스턴스는 MIG에 의해 자동으로 삭제되며, 동일한 설정(인스턴스 템플릿)을 기반으로 새로운 인스턴스가 자동으로 생성된다.
+        
+    3. 고정 IP 유지 및 설정 자동화
+        
+        새로 생성된 인스턴스는 기존의 고정 IP를 그대로 할당받고, 스크립트를 통해 OpenVPN 및 NAT 기능에 필요한 네트워크 설정(포워딩, iptables 등)을 자동으로 복구하도록 구성된다.
+        
+    
+    이러한 구조를 통해 인스턴스 단일 장애가 발생하더라도, 운영자의 수동 개입 없이 빠르게 복구가 이루어지며, Private Subnet의 외부 통신 기능과 운영자 접속 경로가 유지된다.
+    
+
+### 7.2 이미지 롤백 전략
+
+1. 배포 전 현재 인스턴스 템플릿 이름 저장
+    
+    ```groovy
+    OLD_TMPL=$(gcloud compute instance-groups managed describe $MIG_NAME \
+      --project=$PROJECT_ID --region=$REGION \
+      --format="value(versions[0].instanceTemplate.basename)")
+    ```
+    
+    - 현재 MIG가 사용 중인 인스턴스 템플릿을 기억해둔다.
+    - 이 템플릿은 정상적으로 작동하고 있는 이미지를 기반으로 한다.
+    - 나중에 문제가 생기면 이 템플릿으로 롤백에 사용된다.
+2. 무중단 배포를 진행 (롤링 업데이트)
+    
+    ```groovy
+    gcloud compute instance-groups managed rolling-action start-update $MIG_NAME \
+      --version=template=$NEW_TMPL \
+      --type=proactive \
+      --max-surge=1 --max-unavailable=1 --min-ready=30
+    ```
+    
+    - 새로운 이미지가 적용된 새 인스턴스 템플릿을 생성하여 배포한다.
+    - 롤링 방식으로 하나씩 교체되므로 서비스 중단 없이 배포가 진행된다.
+3. 오류 감지 시 자동 롤백
+    
+    ```groovy
+    if ! gcloud compute instance-groups managed wait-until $MIG_NAME \
+          --stable --timeout=300 ; then
+      gcloud compute instance-groups managed rolling-action start-update $MIG_NAME \
+        --version=template=$OLD_TMPL
+    fi
+    ```
+    
+    - `wait-until --stable` 명령을 통해 MIG의 상태를 5분간 감시한다.
+    - 새 이미지에서 헬스체크 실패, 인스턴스 불안정 등의 문제가 감지되면, 기억해둔 OLD_TMPL로 다시 롤링 업데이트하여 원래 상태로 복구한다.
+
+## 8. 개발 및 운영 비용
+
+**환경별 총 비용 (15시간 기준)**
+
+| 환경 | 월 예상 비용 (USD) |
+| --- | --- |
+| dev | **168.34** |
+| prod | **238.61 ~ 296.82** |
+| *(공통/공유)* | **16.59** |
+| **총합** | **423.54 ~ 481.77** |
+
+**서비스별 상세 비용 (15시간 기준)**
+
+| 환경 | 서비스 | GCP 제품 | 월 예상 비용 (USD) |
+| --- | --- | --- | --- |
+| – | (공통) | Cloud DNS | 0.6 |
+| – | (공통) | Compute Engine (shared instance)(g1-small) | 15.99 |
+| dev | instance (3) | Compute Engine (N1-Standard-1) | 86.01 |
+| dev | alb | Networking (L7 LB) | 28.94 |
+| dev | bucket | Cloud Storage | 2.3 |
+| dev | cdn | Cloud CDN | 1.95 |
+| dev | db | Cloud SQL (db-g1-small) | 19.36 |
+| dev | redis | Cloud Memorystore (Shared-Core Nano) | 29.78 |
+| prod | instance (3 ~ 5) | Compute Engine (N1-Standard-1) | 86.01 ~ 144.22 |
+| prod | alb | Networking (L7 LB) | 30.14 |
+| prod | bucket | Cloud Storage | 2.3 |
+| prod | cdn | Cloud CDN | 1.95 |
+| prod | db (2) | Cloud SQL (db-standard-1) | 88.43 |
+| prod | redis | Cloud Memorystore (Shared-Core Nano) | 29.78 |
+
+## 9. 정량적 비교
 
 | 항목 | 소스 기반 (JAR + GCS) | Docker 기반 (이미지 + GAR) | 비교 설명 |
 | --- | --- | --- | --- |
@@ -768,12 +950,12 @@ EOF
 | 운영 복잡도 | 높음 (서버마다 스크립트/경로 상이) | 낮음 (컨테이너 기반 자동화 용이) |  |
 | DevOps 확장 가능성 | 제한적 | 우수 | 이미지 서명, ArgoCD, GitOps 연계 용이 |
 
-## 8. 한계점 및 리스크
+## 10. 한계점 및 리스크
 
 - 각 MIG 인스턴스에 스크립트로 단일 컨테이너를 직접 실행하여 VM이 재시작될 때 컨테이너가 자동 복원되지 않거나, Docker 데몬 오류로 서비스가 기동되지 않는 위험이 있다.
 - MIG는 VM CPU 지표만으로 스케일-아웃을 결정하며, 컨테이너별 메모리와 비즈니스 지표를 반영하기 어렵다.
 
-## 9. 기대효과
+## 11. 기대효과
 
 | 항목 | 설명 |
 |------|------|
@@ -782,7 +964,7 @@ EOF
 | **무중단 롤백 / 스케일-아웃 가속** | - 이전 이미지 태그로 템플릿 버전을 되돌리면 즉시 롤백이 가능하다.<br>- VM 부팅 후 `docker pull && docker run`만으로 컨테이너가 실행되므로 초기화 시간이 단축되며, Auto-scaling Cool-down 시간도 크게 줄일 수 있다. |
 | **이미지 최적화 및 배포 속도 향상** | - CI 단계에서 멀티-스테이지 빌드를 통해 불필요한 개발 의존성을 제거해 이미지 크기를 최소화하고, 네트워크 전송 시간을 절감할 수 있다. |
 
-## 10. 결론
+## 12. 결론
 
 컨테이너 이미지는 실행 환경과 애플리케이션을 함께 묶어 배포하므로, 환경 불일치를 없애고 초기화 시간을 크게 줄일 수 있다. 이로 인해 오토스케일링이 빨라지고, 이미지 태그를 이용한 버전 관리와 롤백도 쉬워진다. DevOps 자동화가 강화되면서 배포 실패는 줄고 복구 속도는 빨라지며, 인프라 비용과 운영 인력 부담도 감소한다.
 
