@@ -26,7 +26,7 @@ Kubeadm을 선택한 이유는 Kuberenetes의 표준 구조를 유지하면서 �
 
 ### 다이어그램
 
-<p><img src="https://github.com/user-attachments/assets/7187fb7d-7836-4714-a7b6-6bdc78e70727" width="70%" height="70%" /></p>
+<p><img src="https://github.com/user-attachments/assets/3694595b-5b6c-4f67-892f-557430bbe57f" width="70%" height="70%" /></p>
 
 ### 배포 파이프라인
 
