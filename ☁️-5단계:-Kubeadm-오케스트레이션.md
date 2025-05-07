@@ -164,11 +164,10 @@ sudo kubeadm init \
 
 | 목적 | 기본 오브젝트 | 추가 전략 |
 | --- | --- | --- |
-| **스테이트리스 서비스** | `Deployment` | ⦁ RollingUpdate 기본, `maxUnavailable=25%`
-⦁ `HPA` (AVG CPU 60 %) |
+| **스테이트리스 서비스** | `Deployment` | ⦁ RollingUpdate 기본, `maxUnavailable=25%`<br>⦁ `HPA` (AVG CPU 60 %) |
 | **클러스터 레벨 에이전트(Log/Metric)** | `DaemonSet` | ⦁ `priorityClassName: system-node-critical` |
-| **배치·스케줄 작업** | `CronJob / Job` | ⦁ `successfulJobsHistoryLimit: 3`
-⦁ `ttlSecondsAfterFinished: 3600` |
+| **배치·스케줄 작업** | `CronJob / Job` | ⦁ `successfulJobsHistoryLimit: 3`<br>⦁ `ttlSecondsAfterFinished: 3600` |
+
 
 *네이밍 규칙:* `<svc>-<type>`
 
@@ -178,15 +177,11 @@ sudo kubeadm init \
 
 | 사용 목적 | 리소스 타입 | 설명 |
 | --- | --- | --- |
-| **애플리케이션 상태 저장** | `PersistentVolumeClaim` + Longhorn | - `default` StorageClass로 Longhorn 사용
-- Crash-Consistent 스냅샷 지원
-- `RWO`, `RWX`(프로비저닝 지원)
-- DB 및 상태 기반 파드에 명시적 PVC 연결 |
+| **애플리케이션 상태 저장** | `PersistentVolumeClaim` + Longhorn | - `default` StorageClass로 Longhorn 사용<br>- Crash-Consistent 스냅샷 지원<br>- `RWO`, `RWX`(프로비저닝 지원)<br>- DB 및 상태 기반 파드에 명시적 PVC 연결 |
 | **로그 수집 (Promtail)** | `hostPath` 또는 `emptyDir` | - 로그는 Loki로 전송 |
-| **백업 및 복구** | Velero + S3 연동 | - S3 모드 기반 외부 백업
-- `daily` 주기의 자동 스케줄 백업 수행
-- 백업 보존 기간은 30일로 설정 |
+| **백업 및 복구** | Velero + S3 연동 | - S3 모드 기반 외부 백업<br>- `daily` 주기의 자동 스케줄 백업 수행<br>- 백업 보존 기간은 30일로 설정 |
 | **모니터링 지표 보관** | 없음 (cAdvisor 메모리 기반) | cAdvisor는 실시간 수집만 수행하며, 장기 보관은 Prometheus와 연계할 경우에만 필요합니다. |
+
 
 **로깅 전략**
 
@@ -280,19 +275,11 @@ spec:
 
 | 장애 시나리오 | 탐지·대응 | 복구 절차 |
 | --- | --- | --- |
-| **파드 재시작(단건)** | `CrashLoopBackOff` → K8s 재시작 이벤트 | 자동 재시작 후 3 회 이상 반복 시
-① 로그 확인
-② Helm `rollback` 또는 이미지 태그 Revert |
-| **파드 헬스체크 실패** | `readinessProbe` 실패 → 트래픽 차단 | ① Pod 내 애플리케이션 로그 확인
-② 설정(ENV·Secret) 오류면 새 값 커밋 → ArgoCD Sync |
-| **노드 NotReady** | Prometheus `KubeNodeNotReady` 
-2 분 이상 | ① 클라우드 오토스케일러 신규 노드 추가
-② 문제 노드 Drain → 조사 후 복구/교체 |
-| **etcd Quorum 손실** | `etcd` 알람 + API 5xx | ① Velero `etcd-snapshot` 복원
-② `kubeadm restore` → 컨트롤 플레인 재가동 |
-| **컨트롤 플레인 전체 손실** | API Endpoint Down | ① 새 마스터 VM 배포
-백업된 etcd + `static-pod` 매니페스트 복원<
-③ `kubectl apply -k backup/cluster-state` |
+| **파드 재시작(단건)** | `CrashLoopBackOff` → K8s 재시작 이벤트 | 자동 재시작 후 3회 이상 반복 시<br>① 로그 확인<br>② Helm `rollback` 또는 이미지 태그 Revert |
+| **파드 헬스체크 실패** | `readinessProbe` 실패 → 트래픽 차단 | ① Pod 내 애플리케이션 로그 확인<br>② 설정(ENV·Secret) 오류면 새 값 커밋 → ArgoCD Sync |
+| **노드 NotReady** | Prometheus `KubeNodeNotReady`<br>2분 이상 | ① 클라우드 오토스케일러 신규 노드 추가<br>② 문제 노드 Drain → 조사 후 복구/교체 |
+| **etcd Quorum 손실** | `etcd` 알람 + API 5xx | ① Velero `etcd-snapshot` 복원<br>② `kubeadm restore` → 컨트롤 플레인 재가동 |
+| **컨트롤 플레인 전체 손실** | API Endpoint Down | ① 새 마스터 VM 배포<br>② 백업된 etcd + `static-pod` 매니페스트 복원<br>③ `kubectl apply -k backup/cluster-state` |
 
 **모니터링·로그·알림**
 
@@ -325,42 +312,28 @@ Error Rate < 0.1 %를 유지하고 HPA 스케일-업 < 3 분, 스케일-다운 <
 
 | 항목 | 내용 |
 | --- | --- |
-| **테스트 목표** | • 피크 구간 품질 보장
-• 스케일링/리소스 여유율 검증 |
-| **도구 스택** | • nGrinder (부하 생성)
-• Prometheus + Grafana (메트릭 시각화)
-• Loki + Grafana (로그·오류 확인) |
-| **테스트 환경** | • 스테이징 K8s 클러스터 (Prod 동일 스펙)
-• nGrinder Controller 1 대 (2 vCPU, 4 GiB) |
-| **워크로드 모델** | • 실측 1 주 트래픽 로그로 RPS 프로파일 추출
-• 피크 RPS = 평균 RPS × 실측 피크계수(예: 4.2) |
+| **테스트 목표** | • 피크 구간 품질 보장<br>• 스케일링/리소스 여유율 검증 |
+| **도구 스택** | • nGrinder (부하 생성)<br>• Prometheus + Grafana (메트릭 시각화)<br>• Loki + Grafana (로그·오류 확인) |
+| **테스트 환경** | • 스테이징 K8s 클러스터 (Prod 동일 스펙)<br>• nGrinder Controller 1대 (2 vCPU, 4 GiB) |
+| **워크로드 모델** | • 실측 1주 트래픽 로그로 RPS 프로파일 추출<br>• 피크 RPS = 평균 RPS × 실측 피크계수(예: 4.2) |
 
 **테스트 시나리오**
 
 | 유형 | 목적 | 부하곡선 | 기간 | 통과 기준 |
 | --- | --- | --- | --- | --- |
-| **Smoke** | 파이프라인 정상 확인 | 10 RPS 고정 | 5 분 | 모든 엔드포인트가 2xx 응답 |
-| **Daily Peak Replay** | 점심·저녁 실제 패턴 재현 | `11:30,10`
-`11:31,20`
-`11:32,40
-11:33,70`
-… | 3 시 | P95 ≤ 1000 ms
-오류 < 0.1 % |
-| **Load** | 평균 × 2 → HPA 동작 | 선형 Ramp-Up | 30 분 | 스케일-업 ≤ 1 분 |
-| **Stress** | 최대 수용치 탐색 | RPS 5 %씩 증분 | 20 분 | 임계점(RPS·Latency) 탐색 |
-| **Soak** | 메모리 릭·GC 확인 | 평균 RPS | 24 시간(주말) | Heap < 80 % GC Pause ≤ 100 ms |
+| **Smoke** | 파이프라인 정상 확인 | 10 RPS 고정 | 5분 | 모든 엔드포인트가 2xx 응답 |
+| **Daily Peak Replay** | 점심·저녁 실제 패턴 재현 | `11:30,10`<br>`11:31,20`<br>`11:32,40`<br>`11:33,70`<br>… | 3시 | P95 ≤ 1000 ms<br>오류 < 0.1% |
+| **Load** | 평균 × 2 → HPA 동작 | 선형 Ramp-Up | 30분 | 스케일-업 ≤ 1분 |
+| **Stress** | 최대 수용치 탐색 | RPS 5%씩 증분 | 20분 | 임계점(RPS·Latency) 탐색 |
+| **Soak** | 메모리 릭·GC 확인 | 평균 RPS | 24시간(주말) | Heap < 80%<br>GC Pause ≤ 100 ms |
 
 **측정·판정 지표**
 
 | 계층 | 지표 | 수집 방법 |
 | --- | --- | --- |
-| **애플리케이션** | Avg / P95 / P99 Latency
-TPS / Error Rate | nGrinder 리포트 |
-| **클러스터** | CPU / Mem / Net / IO Util
-Pod Replica 수(HPA)
-Pod Restart Count | Prometheus → Grafana |
-| **GC / JVM** | Heap Used / Max
-GC Pause(µs) | jvm_exporter 메트릭 |
+| **애플리케이션** | Avg / P95 / P99 Latency<br>TPS / Error Rate | nGrinder 리포트 |
+| **클러스터** | CPU / Mem / Net / IO Util<br>Pod Replica 수(HPA)<br>Pod Restart Count | Prometheus → Grafana |
+| **GC / JVM** | Heap Used / Max<br>GC Pause(µs) | jvm_exporter 메트릭 |
 | **알림 이벤트** | Alertmanager Fired/Resolved | Discord Webhook |
 
 합격 판정은 **모든 지표가 통과 기준 이하**이며 Alert 발생이 없을 때로 정의한다.
