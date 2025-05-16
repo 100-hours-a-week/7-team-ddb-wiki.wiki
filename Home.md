@@ -3,7 +3,7 @@
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/806ecac1-c490-4e59-877e-489569976f78" />
 
 - 프로젝트 기간 : 2025.04.01 ~  <br>
-_- [Dolpin이 당신을 원하는 그곳으로 이끕니다. - 서비스 바로가기](your-link)_
+_- [Dolpin이 당신을 원하는 그곳으로 이끕니다. - 서비스 바로가기](dolpin.site)_
 
 <br>
 
