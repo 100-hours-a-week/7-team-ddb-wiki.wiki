@@ -4,7 +4,9 @@
 
 - 프로젝트 기간 : 2025.04.01 ~  <br>
 _- [Dolpin이 당신을 원하는 그곳으로 이끕니다. - 서비스 바로가기](https://disquiet.io/product/dolpin)_
-- 
+- [wiki 바로가기](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki)
+- [칸반 보드 바로가기](https://github.com/orgs/100-hours-a-week/projects/139)
+
 
 <br>
 
@@ -118,6 +120,8 @@ _- [Dolpin이 당신을 원하는 그곳으로 이끕니다. - 서비스 바로�
 ## 하위 위키 보기
 - [Frontend Wiki 바로가기](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/1.-Frontend-Wiki)
 - [Backend Wiki 바로가기](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/1.-Backend-Wiki)
+- [AI Wiki 바로가기](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/1.-AI-Wiki)
+- [CLOUD Wiki 바로가기](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/1.-Cloud-Wiki)
 
 ## 비전
 
