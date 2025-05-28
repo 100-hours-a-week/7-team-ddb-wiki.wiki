@@ -67,7 +67,29 @@
 - [23일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/33)
 - [28일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/35)
 - [29일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/38)
+- [29일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/38)
+- [30일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/47)
 
+<summary>📅 2025년 5월</summary>
+
+- [1일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/48)
+- [2일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/49)
+- [7일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/50)
+- [8일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/51)
+- [9일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/52)
+- [12일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/53)
+- [13일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/58)
+- [14일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/73)
+- [15일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/74)
+- [16일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/75)
+- [19일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/76)
+- [20일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/81)
+- [21일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/85)
+- [22일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/87)
+- [23일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/88)
+- [26일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/89)
+- [27일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/93)
+- [28일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/94)
 
 </details>
 
