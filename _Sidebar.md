@@ -70,6 +70,9 @@
 - [29일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/38)
 - [30일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/47)
 
+</details>
+
+<details>
 <summary>📅 2025년 5월</summary>
 
 - [1일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/48)
@@ -90,8 +93,8 @@
 - [26일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/89)
 - [27일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/93)
 - [28일](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/94)
-
 </details>
+
 
 ## 📝 템플릿 모음
 #### 📋 회의록
