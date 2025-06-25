@@ -43,6 +43,8 @@
 - [4️⃣ 스프린트 4](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/61)
 - [5️⃣ 스프린트 5](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/92)
 - [6️⃣ 스프린트 6](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/107)
+- [6️⃣ 스프린트 7](https://github.com/100-hours-a-week/7-team-ddb-wiki/issues/118)
+
 
 #### ✍🏻 리뷰 및 회고
 - [1️⃣ 스프린트 1](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/4.-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-1-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
@@ -50,6 +52,7 @@
 - [3️⃣ 스프린트 3](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/4.-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-3-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
 - [4️⃣ 스프린트 4](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/4.-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-4-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
 - [5️⃣ 스프린트 5](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/4.-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-5-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
+- [6️⃣ 스프린트 6](https://github.com/100-hours-a-week/7-team-ddb-wiki/wiki/4.-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-6-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
 
 
 #### 📢 데일리 스크럼
